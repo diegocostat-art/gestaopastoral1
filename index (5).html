@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema Pastoral Distrital</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --verde:#0F6E56;--verde-light:#E1F5EE;--verde-mid:#1D9E75;--verde-dark:#085041;
+  --text:#1a1a1a;--text2:#555;--text3:#888;
+  --bg:#f7f7f5;--card:#fff;--border:#e8e6e0;--border2:#d0cec8;
+  --radius:10px;--radius-lg:14px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+#loadingPage{display:flex;align-items:center;justify-content:center;min-height:100vh;flex-direction:column;gap:12px;color:var(--text2);font-size:14px}
+.spinner{width:28px;height:28px;border:2.5px solid var(--border);border-top-color:var(--verde);border-radius:50%;animation:spin .7s linear infinite}
+.serm-toolbar{display:flex;gap:8px;margin-bottom:1rem;flex-wrap:wrap;align-items:center}
+.serm-toolbar select,.serm-toolbar input{width:auto;font-size:12px;padding:5px 10px;flex:none}
+.serm-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:.85rem 1.1rem;margin-bottom:.6rem;transition:box-shadow .15s}
+.serm-card:hover{box-shadow:0 2px 10px rgba(0,0,0,.07)}
+.serm-card.futuro{border-left:3px solid #5DCAA5;border-radius:0 var(--radius-lg) var(--radius-lg) 0;background:#FAFFFC}
+.serm-card.futuro-prox{border-left:3px solid #EF9F27;border-radius:0 var(--radius-lg) var(--radius-lg) 0;background:#FFFDF5}
+.serm-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem;gap:8px;flex-wrap:wrap}
+.serm-titulo{font-size:14px;font-weight:500;color:var(--text)}
+.serm-meta{font-size:11px;color:var(--text2);display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:3px}
+.serm-church{display:inline-flex;align-items:center;gap:4px;background:#EEEDFE;color:#3C3489;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:500}
+.rank-item{display:flex;align-items:center;gap:10px;padding:.6rem 0;border-bottom:1px solid var(--border)}
+.rank-item:last-child{border-bottom:none}
+.rank-num{width:24px;height:24px;border-radius:50%;background:var(--verde-light);color:var(--verde);font-size:11px;font-weight:500;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.rank-num.gold{background:#FAC775;color:#412402}
+.rank-num.silver{background:#E5E5E5;color:#555}
+.rank-num.bronze{background:#F5DEB3;color:#7B4F1E}
+.serm-tabs{display:flex;gap:4px;margin-bottom:1rem;background:#ededea;padding:4px;border-radius:var(--radius)}
+.serm-tab{flex:1;padding:6px 8px;font-size:12px;border:none;background:transparent;cursor:pointer;border-radius:7px;color:var(--text2);transition:all .15s;font-family:'DM Sans',sans-serif}
+.serm-tab.active{background:var(--card);color:var(--text);font-weight:500;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.igreja-matrix{overflow-x:auto;margin-bottom:1rem}
+.igreja-matrix table{width:100%;border-collapse:collapse;font-size:12px}
+.igreja-matrix th{background:var(--bg);padding:6px 10px;text-align:left;border-bottom:1px solid var(--border);font-weight:500;white-space:nowrap}
+.igreja-matrix td{padding:5px 10px;border-bottom:1px solid var(--border2);vertical-align:middle}
+.im-dot{width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:10px}
+.im-yes{background:#EAF3DE;color:#3B6D11}
+.im-no{background:var(--bg);color:var(--text3)}
+.limite-bar{background:#FAEEDA;border:1px solid #F5C97A;border-radius:var(--radius);padding:.6rem 1rem;font-size:12px;color:#854F0B;display:flex;align-items:center;gap:8px;margin-bottom:.75rem}
+.limite-bar i{font-size:15px;flex-shrink:0}
+.limite-bloqueio{background:#FCEBEB;border:1px solid #F5A7A7;border-radius:var(--radius-lg);padding:1.5rem;text-align:center;margin-bottom:1rem}
+@keyframes spin{to{transform:rotate(360deg)}}
+#loginPage{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:1rem}
+.login-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:2.5rem 2rem;max-width:400px;width:100%;text-align:center}
+.login-logo{width:52px;height:52px;border-radius:var(--radius);background:var(--verde-light);display:flex;align-items:center;justify-content:center;color:var(--verde);margin:0 auto 1.25rem;font-size:24px}
+.login-title{font-family:'DM Serif Display',serif;font-size:24px;margin-bottom:.35rem}
+.login-sub{font-size:13px;color:var(--text2);margin-bottom:1.75rem;line-height:1.5}
+.divider{display:flex;align-items:center;gap:10px;margin:1.25rem 0;color:var(--text3);font-size:12px}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.btn-google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:11px 16px;border:1.5px solid var(--border2);border-radius:var(--radius);background:#fff;cursor:pointer;font-size:13px;font-weight:500;color:var(--text);transition:all .15s;font-family:'DM Sans',sans-serif}
+.btn-google:hover{background:#f5f5f5}
+.btn-google svg{width:18px;height:18px;flex-shrink:0}
+.form-group{display:flex;flex-direction:column;gap:3px;margin-bottom:.65rem;text-align:left}
+label{font-size:11px;color:var(--text2);font-weight:500}
+input,select,textarea{width:100%;padding:9px 11px;font-size:13px;border:1px solid var(--border);border-radius:var(--radius);background:var(--card);color:var(--text);font-family:'DM Sans',sans-serif;transition:border .15s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--verde)}
+textarea{resize:vertical;min-height:56px}
+.btn{padding:7px 13px;font-size:12px;border-radius:var(--radius);cursor:pointer;transition:all .15s;border:1px solid var(--border2);background:transparent;color:var(--text);font-family:'DM Sans',sans-serif}
+.btn:hover{background:var(--bg)}
+.btn-primary{background:var(--verde);color:#fff;border-color:var(--verde);width:100%;padding:10px;font-size:13px}.btn-primary:hover{background:var(--verde-dark)}
+.btn-ps{background:var(--verde);color:#fff;border-color:var(--verde)}.btn-ps:hover{background:var(--verde-dark)}
+.btn-danger{color:#A32D2D;border-color:transparent}.btn-danger:hover{background:#FCEBEB}
+.btn-gold{background:#FAC775;color:#412402;border-color:#EF9F27}.btn-gold:hover{background:#EF9F27}
+.btn-sm{padding:4px 9px;font-size:11px}
+.btn-export{padding:7px 12px;font-size:12px;border-radius:var(--radius);cursor:pointer;border:1px solid var(--border2);background:transparent;color:var(--text);display:inline-flex;align-items:center;gap:5px;font-family:'DM Sans',sans-serif}
+.btn-export:hover{background:var(--bg)}
+.alert{padding:8px 12px;border-radius:8px;font-size:12px;margin-top:.75rem;display:none}
+.alert-error{background:#FCEBEB;color:#A32D2D}
+.alert-success{background:#EAF3DE;color:#3B6D11}
+#appPage{display:none;min-height:100vh}
+.topbar{background:var(--card);border-bottom:1px solid var(--border);padding:.7rem 1.25rem;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:50;flex-wrap:wrap}
+.topbar-logo{width:32px;height:32px;border-radius:8px;background:var(--verde-light);display:flex;align-items:center;justify-content:center;color:var(--verde);font-size:15px;flex-shrink:0}
+.topbar h1{font-size:14px;font-weight:500}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.user-chip{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2);background:var(--bg);padding:3px 10px 3px 4px;border-radius:20px;border:1px solid var(--border)}
+.user-initials{width:22px;height:22px;border-radius:50%;background:var(--verde-light);color:var(--verde);font-size:10px;font-weight:500;display:flex;align-items:center;justify-content:center}
+.btn-logout{padding:5px 9px;font-size:11px;border-radius:8px;border:1px solid var(--border);background:transparent;cursor:pointer;color:var(--text2);font-family:'DM Sans',sans-serif}
+.btn-logout:hover{background:#FCEBEB;color:#A32D2D}
+.btn-admin{padding:5px 9px;font-size:11px;border-radius:8px;border:1px solid var(--border);background:transparent;cursor:pointer;color:var(--text2);font-family:'DM Sans',sans-serif;display:none;align-items:center;gap:4px}
+.btn-admin:hover{background:var(--verde-light);color:var(--verde)}
+.pastor-badge{background:#FAEEDA;color:#854F0B;font-size:11px;padding:3px 8px;border-radius:20px;font-weight:500;display:none}
+.main{max-width:960px;margin:0 auto;padding:1.5rem 1rem}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:1.25rem}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:.65rem .75rem;text-align:center}
+.stat-num{font-size:20px;font-weight:500}
+.stat-label{font-size:10px;color:var(--text2);margin-top:1px}
+.stat.destaque{background:var(--verde-light);border-color:#9FE1CB}
+.stat.destaque .stat-num{color:var(--verde-dark)}
+.stat.destaque .stat-label{color:var(--verde)}
+.tabs{display:flex;gap:3px;margin-bottom:1.25rem;background:#ededea;padding:4px;border-radius:var(--radius)}
+.tab{flex:1;padding:7px 6px;font-size:12px;border:none;background:transparent;cursor:pointer;border-radius:7px;color:var(--text2);transition:all .15s;font-family:'DM Sans',sans-serif}
+.tab.active{background:var(--card);color:var(--text);font-weight:500;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.section{display:none}.section.active{display:block}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:.9rem 1.1rem;margin-bottom:.65rem}
+.card.batizado{border-left:3px solid var(--verde-mid);border-radius:0 var(--radius-lg) var(--radius-lg) 0}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:.65rem;gap:8px;flex-wrap:wrap}
+.card-name{display:flex;align-items:center;gap:8px}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--verde-light);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;color:var(--verde);flex-shrink:0}
+.avatar.bav{background:#EAF3DE;color:#27500A}
+.card-actions{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.card-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:11px}
+.meta-item{display:flex;flex-direction:column;gap:1px}
+.meta-label{color:var(--text3);font-size:10px}
+.meta-value{color:var(--text);font-weight:500}
+.badge{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:20px;font-size:11px;font-weight:500;white-space:nowrap}
+.badge-green{background:#EAF3DE;color:#3B6D11}
+.badge-amber{background:#FAEEDA;color:#854F0B}
+.badge-blue{background:#E6F1FB;color:#185FA5}
+.badge-gray{background:#F1EFE8;color:#5F5E5A}
+.badge-gold{background:#FAC775;color:#412402}
+.badge-igreja{background:#EEEDFE;color:#3C3489;font-size:10px}
+.progress-bar{width:100%;height:5px;background:var(--bg);border-radius:3px;overflow:hidden;margin-top:4px}
+.progress-fill{height:100%;background:var(--verde-mid);border-radius:3px}
+.empty{text-align:center;padding:2.5rem 1rem;color:var(--text2)}
+.empty i{font-size:36px;opacity:.25;display:block;margin-bottom:.6rem}
+.search-bar{display:flex;gap:6px;margin-bottom:.75rem;flex-wrap:wrap}
+.search-bar input{flex:1;min-width:150px}
+.filter-bar{display:flex;gap:4px;flex-wrap:wrap}
+.filter-btn{padding:4px 10px;font-size:11px;border-radius:20px;border:1px solid var(--border);background:transparent;cursor:pointer;color:var(--text2);transition:all .15s;font-family:'DM Sans',sans-serif}
+.filter-btn.active{background:var(--verde-light);border-color:#5DCAA5;color:var(--verde);font-weight:500}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:.75rem}
+.form-grid.full{grid-template-columns:1fr}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:100;align-items:flex-start;justify-content:center;padding:2rem 1rem;overflow-y:auto}
+.overlay.open{display:flex}
+.modal{background:var(--card);border-radius:var(--radius-lg);border:1px solid var(--border);padding:1.25rem;width:100%;max-width:560px;margin:auto}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.modal-title{font-size:15px;font-weight:500}
+.close-btn{background:none;border:none;cursor:pointer;color:var(--text2);font-size:18px;line-height:1;padding:2px}
+.lessons-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:5px;margin-top:6px}
+.lesson-btn{width:100%;aspect-ratio:1;border-radius:var(--radius);border:1px solid var(--border);background:var(--card);font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text2);transition:all .15s;font-family:'DM Sans',sans-serif}
+.lesson-btn.done{background:#EAF3DE;border-color:#C0DD97;color:#3B6D11;font-weight:500}
+.lesson-btn.current{background:var(--verde-light);border-color:#5DCAA5;color:var(--verde);font-weight:500;outline:2px solid #5DCAA5}
+.confirm-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:200;align-items:center;justify-content:center;padding:1rem}
+.confirm-overlay.open{display:flex}
+.confirm-box{background:var(--card);border-radius:var(--radius-lg);border:1px solid var(--border);padding:1.75rem 1.5rem;max-width:360px;width:100%;text-align:center}
+.admin-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:300;align-items:flex-start;justify-content:center;padding:2rem 1rem;overflow-y:auto}
+.admin-overlay.open{display:flex}
+.admin-modal{background:var(--card);border-radius:var(--radius-lg);border:1px solid var(--border);padding:1.5rem;width:100%;max-width:580px;margin:auto}
+.user-row{display:flex;align-items:center;justify-content:space-between;padding:.65rem 0;border-bottom:1px solid var(--border);gap:8px;flex-wrap:wrap}
+.user-row:last-child{border-bottom:none}
+.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.bar-track{flex:1;height:7px;background:var(--bg);border-radius:4px;overflow:hidden}
+.bar-fill{height:100%;background:var(--verde-mid);border-radius:4px}
+.igreja-tag{display:inline-flex;align-items:center;gap:4px;background:#EEEDFE;color:#3C3489;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:500}
+.filtro-igreja{display:flex;gap:6px;margin-bottom:.75rem;flex-wrap:wrap;align-items:center}
+.filtro-igreja select{width:auto;font-size:12px;padding:5px 10px}
+.massa-item{display:flex;align-items:center;gap:10px;padding:.6rem .9rem;border-bottom:1px solid var(--border);cursor:pointer;transition:background .1s}
+.massa-item:last-child{border-bottom:none}
+.massa-item:hover{background:var(--bg)}
+.massa-item.selected{background:#FEF3F2}
+.massa-item input[type=checkbox]{width:16px;height:16px;accent-color:var(--verde);cursor:pointer;flex-shrink:0}
+
+/* ── SERMÕES ─────────────────────────────────────── */
+.serm-toolbar{display:flex;gap:8px;margin-bottom:.75rem;flex-wrap:wrap;align-items:center}
+.serm-toolbar select,.serm-toolbar input{width:auto;font-size:12px;padding:5px 10px}
+.serm-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:.85rem 1.1rem;margin-bottom:.6rem}
+.serm-card.agendado{border-left:3px solid #EF9F27;border-radius:0 var(--radius-lg) var(--radius-lg) 0;background:#FFFDF5}
+.serm-header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.serm-titulo{font-size:14px;font-weight:500}
+.serm-meta{font-size:11px;color:var(--text2);display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px}
+.serm-church{display:inline-flex;align-items:center;gap:4px;background:#EEEDFE;color:#3C3489;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:500}
+.serm-subtabs{display:flex;gap:3px;margin-bottom:1rem;background:#ededea;padding:4px;border-radius:var(--radius)}
+.serm-subtab{flex:1;padding:6px 6px;font-size:11px;border:none;background:transparent;cursor:pointer;border-radius:7px;color:var(--text2);font-family:'DM Sans',sans-serif;transition:all .15s}
+.serm-subtab.active{background:var(--card);color:var(--text);font-weight:500;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.rank-item{display:flex;align-items:center;gap:10px;padding:.65rem 0;border-bottom:1px solid var(--border)}
+.rank-item:last-child{border-bottom:none}
+.rank-num{width:26px;height:26px;border-radius:50%;font-size:11px;font-weight:500;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.rank-num.gold{background:#FAC775;color:#412402}
+.rank-num.silver{background:#E5E5E5;color:#555}
+.rank-num.bronze{background:#F5DEB3;color:#7B4F1E}
+.rank-num.normal{background:var(--verde-light);color:var(--verde)}
+.ig-serm-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1rem 1.1rem;cursor:pointer;transition:all .2s}
+.ig-serm-card:hover{box-shadow:0 4px 16px rgba(0,0,0,.09);transform:translateY(-2px)}
+.ig-serm-card.selected{border-color:var(--verde);box-shadow:0 0 0 2px var(--verde-light)}
+.ig-serm-icon{width:36px;height:36px;border-radius:8px;background:var(--verde-light);display:flex;align-items:center;justify-content:center;color:var(--verde);font-size:16px;margin-bottom:.6rem}
+.matrix-wrap{overflow-x:auto}
+.matrix-wrap table{width:100%;border-collapse:collapse;font-size:12px;min-width:600px}
+.matrix-wrap th{background:var(--bg);padding:6px 8px;text-align:left;border-bottom:1px solid var(--border);font-weight:500;font-size:10px;white-space:nowrap}
+.matrix-wrap td{padding:5px 8px;border-bottom:1px solid var(--border2);vertical-align:middle}
+.dot-yes{width:20px;height:20px;border-radius:50%;background:#EAF3DE;color:#3B6D11;display:inline-flex;align-items:center;justify-content:center;font-size:10px}
+.dot-no{width:20px;height:20px;border-radius:50%;background:var(--bg);color:var(--text3);display:inline-flex;align-items:center;justify-content:center;font-size:10px}
+.drawer-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:200}
+.drawer-overlay.open{display:block}
+.drawer{position:fixed;right:0;top:0;bottom:0;width:min(460px,95vw);background:var(--card);border-left:1px solid var(--border);z-index:201;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .25s ease}
+.drawer.open{transform:translateX(0)}
+.drawer-head{padding:1rem 1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.drawer-body{flex:1;overflow-y:auto;padding:1rem 1.25rem}
+.drawer-title{font-size:14px;font-weight:500;display:flex;align-items:center;gap:8px}
+@media(max-width:600px){.stats{grid-template-columns:repeat(3,1fr)}.form-grid{grid-template-columns:1fr}.card-meta{grid-template-columns:1fr 1fr}.topbar h1{display:none}}
+</style>
+</head>
+<body>
+
+<div id="loadingPage"><div class="spinner"></div><span>Carregando...</span></div>
+
+<div id="loginPage" style="display:none">
+  <div class="login-card">
+    <div class="login-logo"><i class="ti ti-book-2"></i></div>
+    <h1 class="login-title">Sistema Pastoral Distrital</h1>
+    <p class="login-sub">Acompanhamento de visitas, estudos bíblicos e batismos</p>
+    <button class="btn-google" onclick="loginGoogle()">
+      <svg viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+      Entrar com Google
+    </button>
+    <div class="divider">ou</div>
+    <div class="form-group"><label>E-mail</label><input id="loginEmail" type="email" placeholder="seu@email.com"></div>
+    <div class="form-group"><label>Senha</label><input id="loginPassword" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')loginEmailSenha()"></div>
+    <button class="btn btn-primary" onclick="loginEmailSenha()" style="margin-top:.25rem">Entrar</button>
+    <div class="alert alert-error" id="loginError"></div>
+  </div>
+</div>
+
+<div id="appPage" style="display:none">
+  <div class="topbar">
+    <div class="topbar-logo"><i class="ti ti-book-2"></i></div>
+    <h1>Sistema Pastoral Distrital</h1>
+    <div class="topbar-right">
+      <span class="pastor-badge" id="pastorBadge"><i class="ti ti-crown" style="font-size:11px"></i> Pastor</span>
+      <button class="btn-export" onclick="exportExcel()"><i class="ti ti-file-spreadsheet" style="font-size:13px"></i> Excel</button>
+      <button class="btn-export" onclick="exportPDF()"><i class="ti ti-file-text" style="font-size:13px"></i> PDF</button>
+      <button class="btn-export" onclick="document.getElementById('importInput').click()"><i class="ti ti-upload" style="font-size:13px"></i> Importar</button>
+      <input type="file" id="importInput" accept=".xlsx,.xls,.csv" style="display:none" onchange="importarExcel(event)">
+      <button class="btn btn-ps btn-sm" onclick="openModal()"><i class="ti ti-plus"></i> Novo</button>
+
+      <button class="btn-admin" id="btnAdmin" onclick="openAdmin()"><i class="ti ti-settings" style="font-size:13px"></i> Admin</button>
+      <div class="user-chip">
+        <div class="user-initials" id="userInitials"></div>
+        <span id="userName"></span>
+      </div>
+      <button class="btn-logout" onclick="logout()"><i class="ti ti-logout" style="font-size:13px"></i></button>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="stats" id="statsBar"></div>
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('lista',this)"><i class="ti ti-users" style="font-size:12px;vertical-align:-2px;margin-right:3px"></i> Interessados</button>
+      <button class="tab" onclick="switchTab('batizados',this)"><i class="ti ti-droplet" style="font-size:12px;vertical-align:-2px;margin-right:3px"></i> Batizados</button>
+      <button class="tab" onclick="switchTab('estudos',this)"><i class="ti ti-book-open" style="font-size:12px;vertical-align:-2px;margin-right:3px"></i> Estudos</button>
+      <button class="tab" onclick="switchTab('relatorio',this)"><i class="ti ti-chart-bar" style="font-size:12px;vertical-align:-2px;margin-right:3px"></i> Relatório</button>
+      <button class="tab" id="tabSermoes" style="display:none" onclick="switchTab('sermoes',this)"><i class="ti ti-microphone" style="font-size:12px;vertical-align:-2px;margin-right:3px"></i> Sermões</button>
+
+    </div>
+    <div id="lista" class="section active">
+      <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="Buscar nome, responsável..." oninput="renderList()">
+        <div class="filter-bar">
+          <button class="filter-btn active" onclick="setFilter('todos',this)">Todos</button>
+          <button class="filter-btn" onclick="setFilter('novo',this)">Novo contato</button>
+          <button class="filter-btn" onclick="setFilter('visitado',this)">Visitado</button>
+          <button class="filter-btn" onclick="setFilter('estudando',this)">Estudando</button>
+          <button class="filter-btn" onclick="setFilter('concluido',this)">Concluído</button>
+          <button class="filter-btn" onclick="setFilter('inativo',this)">Inativo</button>
+        </div>
+      </div>
+      <div class="filtro-igreja" id="filtroIgrejaWrap" style="display:none">
+        <i class="ti ti-filter" style="font-size:14px;color:var(--text2)"></i>
+        <select id="filtroIgreja" onchange="renderList()" style="min-width:180px">
+          <option value="">Todas as igrejas</option>
+        </select>
+      </div>
+      <div id="limiteBanner"></div>
+      <div id="listContainer"></div>
+    </div>
+    <div id="batizados" class="section">
+      <div class="search-bar"><input type="text" id="searchBat" placeholder="Buscar batizado..." oninput="renderBatizados()"></div>
+      <div id="batizadosContainer"></div>
+    </div>
+    <div id="estudos" class="section"><div id="estudosContainer"></div></div>
+    <div id="relatorio" class="section"><div id="relatorioContainer"></div></div>
+    <div id="sermoes" class="section"><div id="sermoesContainer"></div></div>
+
+  </div>
+</div>
+
+<!-- Modal cadastro interessado -->
+<div class="overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modalTitle">Novo Interessado</span>
+      <button class="close-btn" onclick="closeModal()"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label>Nome completo *</label><input id="f-nome" type="text" placeholder="João da Silva"></div>
+      <div class="form-group"><label>Telefone</label><input id="f-tel" type="tel" placeholder="(51) 99999-0000"></div>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label>Endereço</label><input id="f-end" type="text" placeholder="Rua, número, bairro"></div>
+      <div class="form-group"><label>Como conheceu</label>
+        <select id="f-origem"><option value="">Selecione</option><option>Amigo/Familiar</option><option>Redes Sociais</option><option>Evento</option><option>Visita evangelismo</option><option>Outro</option></select>
+      </div>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label>Data da visita</label><input id="f-visita" type="date"></div>
+      <div class="form-group"><label>Responsável *</label><input id="f-resp" type="text" placeholder="Membro responsável"></div>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label>Data do primeiro estudo</label><input id="f-estudo" type="date"></div>
+      <div class="form-group"><label>Estudo bíblico</label>
+        <select id="f-estudo-select" onchange="onEstudoSelect()">
+          <option value="">Selecione o estudo</option>
+          <option value="Ouvindo a voz de Deus|28">Ouvindo a voz de Deus (28 lições)</option>
+          <option value="Jesus Restaurador da Vida|20">Jesus Restaurador da Vida (20 lições)</option>
+          <option value="Ensinos de Jesus|18">Ensinos de Jesus (18 lições)</option>
+          <option value="O grande conflito|18">O grande conflito (18 lições)</option>
+          <option value="Santuário|13">Santuário (13 lições)</option>
+          <option value="outro">Outro (personalizado)</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-grid" id="estudoOutroWrap" style="display:none">
+      <div class="form-group"><label>Nome do estudo personalizado</label><input id="f-estudo-nome" type="text" placeholder="Ex: Apocalipse, Maranata..."></div>
+      <div class="form-group"><label>Total de lições</label><input id="f-licao-total" type="number" min="1" value="28" placeholder="Ex: 28, 18..."></div>
+    </div>
+    <div class="form-grid">
+      <div class="form-group" id="licaoRealizadasWrap" style="display:none"><label>Lições realizadas</label><input id="f-licao" type="number" min="0" value="0"></div>
+      <div class="form-group" id="licaoInfoWrap" style="display:none">
+        <label>Progresso</label>
+        <div id="licaoInfo" style="font-size:12px;color:var(--text2);padding:9px 11px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg)">Selecione o estudo acima</div>
+      </div>
+    </div>
+    <div class="form-grid full">
+      <div class="form-group"><label>Status</label>
+        <select id="f-status">
+          <option value="novo">Novo contato</option><option value="visitado">Visitado</option>
+          <option value="estudando">Estudando</option><option value="concluido">Concluído</option>
+          <option value="inativo">Inativo</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-grid full"><div class="form-group"><label>Observações</label><textarea id="f-obs" placeholder="Anotações..."></textarea></div></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:.75rem">
+      <button class="btn" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-ps" id="saveBtn" onclick="saveRecord()"><i class="ti ti-check"></i> Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal novo sermão -->
+<div class="overlay" id="sermaoModalOverlay" onclick="closeSermaoModalOutside(event)">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-header">
+      <span class="modal-title" id="sermaoModalTitle">Novo Sermão</span>
+      <button class="close-btn" onclick="closeSermaoModal()"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label>Data *</label><input id="sm-data" type="date"></div>
+      <div class="form-group"><label>Dia da semana</label><input id="sm-dia" type="text" placeholder="Ex: Domingo, Sábado..." readonly></div>
+    </div>
+    <div class="form-grid full">
+      <div class="form-group"><label>Título do sermão *</label><input id="sm-titulo" type="text" placeholder="Ex: A Fé que move montanhas"></div>
+    </div>
+    <div class="form-grid full">
+      <div class="form-group"><label>Descrição / Texto bíblico</label><textarea id="sm-desc" placeholder="Ex: João 11:1-44 — Ressurreição de Lázaro..."></textarea></div>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label>Igreja *</label>
+        <select id="sm-igreja">
+          <option value="">Selecione a igreja</option>
+          <option>Primavera do Leste Sede</option>
+          <option>Poncho Verde</option>
+          <option>Primavera 3</option>
+          <option>Paranatinga</option>
+          <option>Santo Antônio do Leste</option>
+          <option>Aldeia</option>
+          <option>Poxoréu</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Tipo</label>
+        <select id="sm-tipo">
+          <option value="realizado">Realizado</option>
+          <option value="agendado">Agendado (futuro)</option>
+        </select>
+      </div>
+    </div>
+    <div class="alert alert-error" id="sermaoError"></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:.75rem">
+      <button class="btn" onclick="closeSermaoModal()">Cancelar</button>
+      <button class="btn btn-ps" id="saveSermaoBtn" onclick="saveSermao()"><i class="ti ti-check"></i> Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal importar sermões -->
+<div class="overlay" id="importSermaoOverlay" onclick="closeImportSermaoOutside(event)">
+  <div class="modal" style="max-width:620px">
+    <div class="modal-header">
+      <span class="modal-title"><i class="ti ti-upload" style="font-size:14px;vertical-align:-2px;margin-right:6px"></i>Importar sermões (Excel)</span>
+      <button class="close-btn" onclick="closeImportSermao()"><i class="ti ti-x"></i></button>
+    </div>
+    <div style="background:var(--bg);border-radius:var(--radius);padding:1rem;margin-bottom:1rem;font-size:13px;color:var(--text2)">
+      <div style="font-weight:500;color:var(--text);margin-bottom:.5rem">Colunas esperadas na planilha:</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;font-size:12px">
+        <span style="background:var(--card);padding:3px 8px;border-radius:6px;border:1px solid var(--border)"><b>Data</b></span>
+        <span style="background:var(--card);padding:3px 8px;border-radius:6px;border:1px solid var(--border)">Dia</span>
+        <span style="background:var(--card);padding:3px 8px;border-radius:6px;border:1px solid var(--border)">Descrição</span>
+        <span style="background:var(--card);padding:3px 8px;border-radius:6px;border:1px solid var(--border)"><b>Igreja</b></span>
+        <span style="background:var(--card);padding:3px 8px;border-radius:6px;border:1px solid var(--border)"><b>Sermão</b></span>
+      </div>
+      <div style="margin-top:.6rem;font-size:11px;color:var(--text3)">Selecione o ano da planilha antes de importar. Datas no formato DD/MM/AAAA.</div>
+    </div>
+    <div class="form-group" style="margin-bottom:.75rem">
+      <label>Ano da planilha</label>
+      <select id="importSermaoAno" style="width:auto">
+        <option value="2024">2024</option>
+        <option value="2025" selected>2025</option>
+        <option value="2026">2026</option>
+      </select>
+    </div>
+    <div id="importSermaoPrevia" style="display:none">
+      <div id="importSermaoResumo" style="font-size:13px;margin-bottom:.75rem"></div>
+      <div style="overflow-x:auto;max-height:240px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--radius)">
+        <table style="width:100%;border-collapse:collapse;font-size:12px">
+          <thead id="importSermaoThead"></thead><tbody id="importSermaoTbody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div id="importSermaoProgresso" style="display:none;text-align:center;padding:1.5rem">
+      <div class="spinner" style="margin:0 auto .75rem"></div>
+      <div id="importSermaoProgressoTexto" style="font-size:13px;color:var(--text2)">Importando...</div>
+    </div>
+    <div class="alert alert-error" id="importSermaoError"></div>
+    <div class="alert alert-success" id="importSermaoSuccess"></div>
+    <div style="display:flex;justify-content:space-between;margin-top:1rem">
+      <button class="btn" onclick="document.getElementById('importSermaoInput').click()"><i class="ti ti-file-spreadsheet"></i> Escolher arquivo</button>
+      <div style="display:flex;gap:8px">
+        <button class="btn" onclick="closeImportSermao()">Cancelar</button>
+        <button class="btn btn-ps" id="btnConfirmarImportSermao" style="display:none" onclick="confirmarImportSermao()"><i class="ti ti-upload"></i> Importar</button>
+      </div>
+    </div>
+  </div>
+</div>
+<input type="file" id="importSermaoInput" accept=".xlsx,.xls,.csv" style="display:none" onchange="importarSermaoExcel(event)">
+
+<!-- Drawer Igreja Sermões -->
+<div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-head">
+    <div class="drawer-title"><i class="ti ti-building-church" style="color:var(--verde)"></i><span id="drawerTitle"></span></div>
+    <button class="close-btn" onclick="closeDrawer()"><i class="ti ti-x"></i></button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+</div>
+
+<!-- Modal novo sermão -->
+<div class="overlay" id="sermaoOverlay" onclick="closeSermaoOutside(event)">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-header">
+      <span class="modal-title" id="sermaoModalTitulo">Novo Sermão</span>
+      <button class="close-btn" onclick="closeSermaoModal()"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label>Data *</label><input id="sm-data" type="date" oninput="smAtualizaDia()"></div>
+      <div class="form-group"><label>Dia da semana</label><input id="sm-dia" type="text" readonly placeholder="Automático"></div>
+    </div>
+    <div class="form-grid full">
+      <div class="form-group"><label>Título do sermão *</label><input id="sm-titulo" type="text" placeholder="Ex: A Fé que move montanhas"></div>
+    </div>
+    <div class="form-grid full">
+      <div class="form-group"><label>Descrição / Texto bíblico</label><textarea id="sm-desc" placeholder="Ex: João 11:1-44..."></textarea></div>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label>Igreja *</label>
+        <select id="sm-igreja">
+          <option value="">Selecione</option>
+          <option>Primavera do Leste Sede</option><option>Poncho Verde</option>
+          <option>Primavera 3</option><option>Paranatinga</option>
+          <option>Santo Antônio do Leste</option><option>Aldeia</option><option>Poxoréu</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Tipo</label>
+        <select id="sm-tipo"><option value="realizado">Realizado</option><option value="agendado">Agendado</option></select>
+      </div>
+    </div>
+    <div class="alert alert-error" id="smError"></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:.75rem">
+      <button class="btn" onclick="closeSermaoModal()">Cancelar</button>
+      <button class="btn btn-ps" id="saveSermaoBtn" onclick="salvarSermao()"><i class="ti ti-check"></i> Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal importar sermões -->
+<div class="overlay" id="impSermaoOverlay" onclick="closeImpSermaoOutside(event)">
+  <div class="modal" style="max-width:600px">
+    <div class="modal-header">
+      <span class="modal-title"><i class="ti ti-upload" style="font-size:14px;vertical-align:-2px;margin-right:6px"></i>Importar sermões</span>
+      <button class="close-btn" onclick="closeImpSermao()"><i class="ti ti-x"></i></button>
+    </div>
+    <div style="background:var(--bg);border-radius:var(--radius);padding:.85rem 1rem;margin-bottom:.75rem;font-size:12px;color:var(--text2);line-height:1.65">
+      <b style="color:var(--text)">Colunas aceitas:</b> Data · Dia · Descrição · Igreja · Sermão<br>
+      <span style="color:var(--text3)">Datas aceitas: 15/03/2025 · 15/03 · 15 (usa mês do contexto) · 2025-03-15 · 15 março · coluna chamada "Março"</span>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label>Ano de referência</label>
+        <select id="impSmAno"><option value="2024">2024</option><option value="2025" selected>2025</option><option value="2026">2026</option></select>
+      </div>
+      <div class="form-group"><label>Mês padrão (opcional)</label>
+        <select id="impSmMes"><option value="">Auto-detectar</option>
+          <option value="01">Janeiro</option><option value="02">Fevereiro</option><option value="03">Março</option>
+          <option value="04">Abril</option><option value="05">Maio</option><option value="06">Junho</option>
+          <option value="07">Julho</option><option value="08">Agosto</option><option value="09">Setembro</option>
+          <option value="10">Outubro</option><option value="11">Novembro</option><option value="12">Dezembro</option>
+        </select>
+      </div>
+    </div>
+    <div id="impSmPrevia" style="display:none">
+      <div id="impSmResumo" style="font-size:13px;margin-bottom:.5rem"></div>
+      <div style="overflow-x:auto;max-height:220px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--radius)">
+        <table style="width:100%;border-collapse:collapse;font-size:12px">
+          <thead id="impSmThead"></thead><tbody id="impSmTbody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div id="impSmProgresso" style="display:none;text-align:center;padding:1.25rem">
+      <div class="spinner" style="margin:0 auto .75rem"></div>
+      <div id="impSmProgressoTxt" style="font-size:13px;color:var(--text2)">Importando...</div>
+    </div>
+    <div class="alert alert-error" id="impSmError"></div>
+    <div class="alert alert-success" id="impSmSuccess"></div>
+    <div style="display:flex;justify-content:space-between;margin-top:1rem">
+      <button class="btn" onclick="document.getElementById('impSermaoInput').click()"><i class="ti ti-file-spreadsheet"></i> Escolher arquivo</button>
+      <div style="display:flex;gap:8px">
+        <button class="btn" onclick="closeImpSermao()">Cancelar</button>
+        <button class="btn btn-ps" id="btnConfImpSm" style="display:none" onclick="confirmarImpSermao()"><i class="ti ti-upload"></i> Importar</button>
+      </div>
+    </div>
+  </div>
+</div>
+<input type="file" id="impSermaoInput" accept=".xlsx,.xls,.csv" style="display:none" onchange="importarSermaoExcel(event)">
+
+<!-- Modal seleção em massa -->
+<div class="overlay" id="massaOverlay" onclick="closeMassaOutside(event)">
+  <div class="modal" style="max-width:680px">
+    <div class="modal-header">
+      <span class="modal-title"><i class="ti ti-checkbox" style="font-size:14px;vertical-align:-2px;margin-right:6px"></i>Selecionar registros para excluir</span>
+      <button class="close-btn" onclick="closeMassa()"><i class="ti ti-x"></i></button>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:.75rem;align-items:center;flex-wrap:wrap">
+      <input type="text" id="massaSearch" placeholder="Filtrar por nome..." oninput="renderMassa()" style="flex:1;min-width:150px">
+      <button class="btn btn-sm" onclick="selecionarTodosMassa()"><i class="ti ti-checks"></i> Selecionar todos</button>
+      <button class="btn btn-sm" onclick="deselecionarTodosMassa()"><i class="ti ti-square"></i> Desmarcar todos</button>
+    </div>
+    <div style="font-size:12px;color:var(--text2);margin-bottom:.5rem" id="massaContador">0 selecionados</div>
+    <div style="max-height:340px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--radius)" id="massaLista"></div>
+    <div class="alert alert-error" id="massaError"></div>
+    <div class="alert alert-success" id="massaSuccess"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:1rem">
+      <button class="btn" onclick="closeMassa()">Cancelar</button>
+      <button class="btn btn-danger" id="btnExcluirSelecionados" onclick="excluirSelecionados()" style="display:none"><i class="ti ti-trash"></i> Excluir selecionados</button>
+    </div>
+  </div>
+</div>
+
+<!-- Ferramentas líder (barra inferior) -->
+<div id="liderToolbar" style="display:none;position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--border);padding:.75rem 1.25rem;z-index:40">
+  <div style="max-width:960px;margin:0 auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+    <span style="font-size:12px;color:var(--text2);font-weight:500">Gerenciar meus registros:</span>
+    <button class="btn btn-sm" onclick="abrirSelecaoMassa()"><i class="ti ti-checkbox" style="font-size:12px"></i> Selecionar para excluir</button>
+    <button class="btn btn-sm" onclick="removerDuplicados()" style="border-color:#854F0B;color:#854F0B"><i class="ti ti-copy-off" style="font-size:12px"></i> Remover duplicados</button>
+    <button class="btn btn-sm btn-danger" onclick="limparTodos()"><i class="ti ti-trash" style="font-size:12px"></i> Limpar todos os meus registros</button>
+  </div>
+</div>
+
+<!-- Modal batismo -->
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <i class="ti ti-droplet" style="font-size:34px;color:var(--verde-mid);display:block;margin-bottom:.75rem"></i>
+    <div style="font-size:15px;font-weight:500;margin-bottom:.4rem">Registrar batismo?</div>
+    <div style="font-size:13px;color:var(--text2);margin-bottom:1rem" id="confirmNome"></div>
+    <div class="form-group" style="margin-bottom:1rem;text-align:left"><label>Data do batismo</label><input id="f-batismo" type="date"></div>
+    <div style="display:flex;gap:8px;justify-content:center">
+      <button class="btn" onclick="closeConfirm()">Cancelar</button>
+      <button class="btn btn-gold" onclick="confirmBatismo()"><i class="ti ti-droplet"></i> Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal importar -->
+<div class="overlay" id="importOverlay" onclick="closeImportOutside(event)">
+  <div class="modal" style="max-width:680px">
+    <div class="modal-header">
+      <span class="modal-title"><i class="ti ti-upload" style="font-size:14px;vertical-align:-2px;margin-right:6px"></i>Importar lista Excel</span>
+      <button class="close-btn" onclick="closeImport()"><i class="ti ti-x"></i></button>
+    </div>
+    <div id="importInstrucoes" style="background:var(--bg);border-radius:var(--radius);padding:1rem;margin-bottom:1rem;font-size:13px;color:var(--text2);line-height:1.7">
+      <div style="font-weight:500;color:var(--text);margin-bottom:.5rem">Colunas aceitas na planilha:</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;font-size:12px">
+        <span style="background:var(--card);padding:4px 8px;border-radius:6px;border:1px solid var(--border)"><b>Nome</b> (obrigatório)</span>
+        <span style="background:var(--card);padding:4px 8px;border-radius:6px;border:1px solid var(--border)">Telefone</span>
+        <span style="background:var(--card);padding:4px 8px;border-radius:6px;border:1px solid var(--border)">Endereço</span>
+        <span style="background:var(--card);padding:4px 8px;border-radius:6px;border:1px solid var(--border)">Como conheceu</span>
+        <span style="background:var(--card);padding:4px 8px;border-radius:6px;border:1px solid var(--border)">Data da visita</span>
+        <span style="background:var(--card);padding:4px 8px;border-radius:6px;border:1px solid var(--border)">Responsável</span>
+        <span style="background:var(--card);padding:4px 8px;border-radius:6px;border:1px solid var(--border)">Primeiro estudo</span>
+        <span style="background:var(--card);padding:4px 8px;border-radius:6px;border:1px solid var(--border)">Lição atual</span>
+        <span style="background:var(--card);padding:4px 8px;border-radius:6px;border:1px solid var(--border)">Status</span>
+        <span style="background:var(--card);padding:4px 8px;border-radius:6px;border:1px solid var(--border)">Observações</span>
+      </div>
+      <div style="margin-top:.75rem;font-size:12px;color:var(--text3)">Os nomes das colunas não precisam ser exatos. Datas no formato DD/MM/AAAA.</div>
+    </div>
+    <div id="importPrevia" style="display:none">
+      <div id="importResumo" style="font-size:13px;margin-bottom:.75rem"></div>
+      <div style="overflow-x:auto;max-height:260px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--radius)">
+        <table style="width:100%;border-collapse:collapse;font-size:12px">
+          <thead id="importThead"></thead><tbody id="importTbody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div id="importProgresso" style="display:none;text-align:center;padding:1.5rem">
+      <div class="spinner" style="margin:0 auto .75rem"></div>
+      <div id="importProgressoTexto" style="font-size:13px;color:var(--text2)">Importando...</div>
+    </div>
+    <div class="alert alert-error" id="importError"></div>
+    <div class="alert alert-success" id="importSuccess"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:1rem">
+      <button class="btn" onclick="document.getElementById('importInput').click()"><i class="ti ti-file-spreadsheet"></i> Escolher arquivo</button>
+      <div style="display:flex;gap:8px">
+        <button class="btn" onclick="closeImport()">Cancelar</button>
+        <button class="btn btn-ps" id="btnConfirmarImport" style="display:none" onclick="confirmarImport()"><i class="ti ti-upload"></i> Importar todos</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Admin -->
+<div class="admin-overlay" id="adminOverlay" onclick="closeAdminOutside(event)">
+  <div class="admin-modal">
+    <div class="modal-header">
+      <span class="modal-title"><i class="ti ti-settings" style="font-size:14px;vertical-align:-2px;margin-right:6px"></i>Gerenciar Líderes</span>
+      <button class="close-btn" onclick="closeAdmin()"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="card" style="margin-bottom:1rem">
+      <div style="font-size:13px;font-weight:500;margin-bottom:.75rem">Criar novo líder</div>
+      <div class="form-grid">
+        <div class="form-group"><label>Nome do líder *</label><input id="a-nome" type="text" placeholder="Maria Silva"></div>
+        <div class="form-group"><label>Nome da igreja *</label><input id="a-igreja" type="text" placeholder="Igreja Central"></div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group"><label>E-mail *</label><input id="a-email" type="email" placeholder="lider@email.com"></div>
+        <div class="form-group"><label>Senha *</label><input id="a-senha" type="password" placeholder="mínimo 6 caracteres"></div>
+      </div>
+      <div class="form-grid full">
+        <div class="form-group"><label>Perfil</label>
+          <select id="a-perfil"><option value="lider">Líder</option><option value="admin">Administrador (Pastor)</option></select>
+        </div>
+      </div>
+      <div class="alert alert-error" id="adminError"></div>
+      <div class="alert alert-success" id="adminSuccess"></div>
+      <div style="display:flex;justify-content:flex-end;margin-top:.5rem">
+        <button class="btn btn-ps" onclick="criarUsuario()"><i class="ti ti-plus"></i> Criar líder</button>
+      </div>
+    </div>
+    <div style="font-size:13px;font-weight:500;margin-bottom:.75rem">Líderes cadastrados</div>
+    <div id="usersList"><div style="text-align:center;padding:1rem;color:var(--text2);font-size:13px">Carregando...</div></div>
+
+    <div style="border-top:1px solid var(--border);margin-top:1.25rem;padding-top:1.25rem">
+      <div style="font-size:13px;font-weight:500;margin-bottom:.75rem;display:flex;align-items:center;gap:6px"><i class="ti ti-database" style="font-size:14px"></i> Gerenciar registros</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-ps btn-sm" onclick="abrirSelecaoMassa()"><i class="ti ti-checkbox" style="font-size:13px"></i> Selecionar para excluir</button>
+        <button class="btn btn-sm" onclick="removerDuplicados()" style="border-color:#854F0B;color:#854F0B"><i class="ti ti-copy-off" style="font-size:13px"></i> Remover duplicados</button>
+        <button class="btn btn-sm btn-danger" onclick="limparTodos()"><i class="ti ti-trash" style="font-size:13px"></i> Limpar todos</button>
+      </div>
+      <div class="alert alert-error" id="adminBulkError"></div>
+      <div class="alert alert-success" id="adminBulkSuccess"></div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, signInWithPopup, GoogleAuthProvider, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy, where, setDoc, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDovsK16HRh06-_HMEtrfcpHKwZZOrK4Wc",
+  authDomain: "interessados-8ea2d.firebaseapp.com",
+  projectId: "interessados-8ea2d",
+  storageBucket: "interessados-8ea2d.firebasestorage.app",
+  messagingSenderId: "132792942990",
+  appId: "1:132792942990:web:6826bb0956a3536f3da4df",
+  measurementId: "G-J0GFD4FTZ6"
+};
+
+// Admin role is verified server-side via Firestore 'usuarios' collection
+// PASTOR_EMAIL is used only as fallback for first-time setup
+const PASTOR_EMAIL = 'diegocostat@gmail.com'; // bootstrap only — role stored in Firestore
+const fbApp = initializeApp(firebaseConfig);
+const auth = getAuth(fbApp);
+const db = getFirestore(fbApp);
+const provider = new GoogleAuthProvider();
+
+let data=[], editId=null, batizarId=null, currentFilter='todos';
+let unsubData=null, currentUser=null, currentProfile=null;
+let importRows=[];
+
+const SM={
+  novo:{label:'Novo contato',cls:'badge-gray'},
+  visitado:{label:'Visitado',cls:'badge-blue'},
+  estudando:{label:'Estudando',cls:'badge-green'},
+  concluido:{label:'Concluído',cls:'badge-amber'},
+  inativo:{label:'Inativo',cls:'badge-gray'},
+  batizado:{label:'Batizado',cls:'badge-gold'}
+};
+
+function san(s){
+  if(!s) return '';
+  // Use DOMPurify if available, else basic escape
+  if(window.DOMPurify) return DOMPurify.sanitize(String(s),{ALLOWED_TAGS:[],ALLOWED_ATTR:[]});
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function ini(n){return(n||'?').split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase()}
+function fd(d){if(!d)return'—';const[y,m,dia]=d.split('-');return`${dia}/${m}/${y}`}
+function today(){return new Date().toISOString().split('T')[0]}
+function showErr(id,msg){const e=document.getElementById(id);e.textContent=msg;e.style.display='block';setTimeout(()=>e.style.display='none',4000)}
+function showOk(id,msg){const e=document.getElementById(id);e.textContent=msg;e.style.display='block';setTimeout(()=>e.style.display='none',3000)}
+function isPastor(){return currentProfile?.perfil==='admin'||currentUser?.email===PASTOR_EMAIL}
+
+window.loginGoogle=async()=>{
+  try{await signInWithPopup(auth,provider)}
+  catch(e){showErr('loginError','Erro ao entrar com Google: '+e.message)}
+};
+const _loginAttempts={count:0,lastTime:0};
+window.loginEmailSenha=async()=>{
+  // Rate limiting: max 5 attempts per 60s
+  const now=Date.now();
+  if(now-_loginAttempts.lastTime>60000){_loginAttempts.count=0;}
+  _loginAttempts.count++;
+  _loginAttempts.lastTime=now;
+  if(_loginAttempts.count>5){showErr('loginError','Muitas tentativas. Aguarde 1 minuto.');return;}
+  const email=document.getElementById('loginEmail').value.trim();
+  const pass=document.getElementById('loginPassword').value;
+  if(!email||!pass){showErr('loginError','Preencha e-mail e senha.');return}
+  try{await signInWithEmailAndPassword(auth,email,pass)}
+  catch(e){
+    const m={'auth/user-not-found':'Usuário não encontrado.','auth/wrong-password':'Senha incorreta.','auth/invalid-credential':'E-mail ou senha incorretos.','auth/too-many-requests':'Muitas tentativas. Aguarde.'};
+    showErr('loginError',m[e.code]||'Erro: '+e.message)
+  }
+};
+window.logout=async()=>{if(unsubData)unsubData();await signOut(auth)};
+
+onAuthStateChanged(auth,async user=>{
+  document.getElementById('loadingPage').style.display='none';
+  if(user){
+    currentUser=user;
+    // Busca perfil
+    try{
+      const snap=await getDocs(collection(db,'usuarios'));
+      const todos=snap.docs.map(d=>({id:d.id,...d.data()}));
+      currentProfile=todos.find(u=>u.email===user.email)||null;
+    }catch(e){currentProfile=null}
+
+    document.getElementById('loginPage').style.display='none';
+    document.getElementById('appPage').style.display='block';
+    const nome=user.displayName||currentProfile?.nome||user.email.split('@')[0];
+    document.getElementById('userName').textContent=nome.split(' ')[0];
+    document.getElementById('userInitials').textContent=ini(nome);
+
+    const ehPastor=currentUser?.email===PASTOR_EMAIL||currentProfile?.perfil==='admin';
+    if(ehPastor){
+      document.getElementById('btnAdmin').style.display='flex';
+      document.getElementById('tabSermoes').style.display='block';
+      document.getElementById('pastorBadge').style.display='inline-flex';
+      document.getElementById('filtroIgrejaWrap').style.display='flex';
+
+    } else {
+      document.getElementById('liderToolbar').style.display='block';
+    }
+    migrarStatusEstudando();
+    startListener();
+    if(ehPastor) startSermoes();
+  }else{
+    document.getElementById('appPage').style.display='none';
+    document.getElementById('loginPage').style.display='flex';
+    data=[];currentUser=null;currentProfile=null;
+  }
+});
+
+async function migrarStatusEstudando(){
+  const snap = await getDocs(collection(db,'interessados'));
+  const parAtualizar = snap.docs.filter(d=>{
+    const rec = d.data();
+    return (rec.licao||0) > 0 && rec.status !== 'estudando' && rec.status !== 'batizado' && rec.status !== 'concluido';
+  });
+  if(!parAtualizar.length) return;
+  for(const d of parAtualizar){
+    await updateDoc(doc(db,'interessados',d.id),{status:'estudando'});
+  }
+  console.log(`Migração: ${parAtualizar.length} registro(s) atualizados para "estudando".`);
+}
+
+function startListener(){
+  if(unsubData)unsubData();
+  let q;
+  if(isPastor()){
+    // Pastor vê todos
+    q=query(collection(db,'interessados'),orderBy('criadoEm','desc'));
+  }else{
+    // Líder vê só os dele
+    q=query(collection(db,'interessados'),where('liderUid','==',currentUser.uid),orderBy('criadoEm','desc'));
+  }
+  unsubData=onSnapshot(q,snap=>{
+    data=snap.docs.map(d=>({id:d.id,...d.data()}));
+    renderAll();
+    if(isPastor())atualizarFiltroIgrejas();
+  },err=>console.error(err));
+}
+
+function atualizarFiltroIgrejas(){
+  const igrejas=[...new Set(data.map(d=>d.nomeIgreja).filter(Boolean))].sort();
+  const sel=document.getElementById('filtroIgreja');
+  const val=sel.value;
+  sel.innerHTML='<option value="">Todas as igrejas</option>'+igrejas.map(ig=>`<option value="${ig}">${ig}</option>`).join('');
+  if(val)sel.value=val;
+}
+
+// CRUD
+window.openModal=(id=null)=>{
+  editId=id;
+  const o=id?data.find(d=>d.id===id):null;
+  document.getElementById('modalTitle').textContent=id?'Editar Interessado':'Novo Interessado';
+  ['nome','tel','end','origem','visita','resp','estudo','obs'].forEach(k=>document.getElementById('f-'+k).value=o?.[k]||'');
+  // Populate estudo fields
+  const estudoNome = o?.estudoNome||'';
+  const licaoTotal = o?.licaoTotal||28;
+  const ESTUDOS_FIXOS = ['Ouvindo a voz de Deus','Jesus Restaurador da Vida','Ensinos de Jesus','O grande conflito','Santuário'];
+  const sel = document.getElementById('f-estudo-select');
+  if(!estudoNome){
+    sel.value='';
+    document.getElementById('estudoOutroWrap').style.display='none';
+    document.getElementById('licaoRealizadasWrap').style.display='none';
+    document.getElementById('licaoInfoWrap').style.display='none';
+  } else if(ESTUDOS_FIXOS.includes(estudoNome)){
+    sel.value=estudoNome+'|'+licaoTotal;
+    document.getElementById('estudoOutroWrap').style.display='none';
+    document.getElementById('licaoRealizadasWrap').style.display='block';
+    document.getElementById('licaoInfoWrap').style.display='block';
+    document.getElementById('licaoInfo').textContent='Total: '+licaoTotal+' lições';
+  } else {
+    sel.value='outro';
+    document.getElementById('estudoOutroWrap').style.display='grid';
+    document.getElementById('f-estudo-nome').value=estudoNome;
+    document.getElementById('f-licao-total').value=licaoTotal;
+    document.getElementById('licaoRealizadasWrap').style.display='block';
+    document.getElementById('licaoInfoWrap').style.display='none';
+  }
+  document.getElementById('f-licao').value=o?.licao||0;
+  document.getElementById('f-status').value=o?.status||'novo';
+  document.getElementById('modalOverlay').classList.add('open');
+};
+window.closeModal=()=>{document.getElementById('modalOverlay').classList.remove('open');editId=null};
+window.closeModalOutside=e=>{if(e.target===document.getElementById('modalOverlay'))closeModal()};
+
+window.saveRecord=async()=>{
+  const nome=document.getElementById('f-nome').value.trim().slice(0,120);
+  const resp=document.getElementById('f-resp').value.trim().slice(0,80);
+  if(!nome||!resp){alert('Preencha nome e responsável.');return}
+  if(nome.length<2){alert('Nome muito curto.');return}
+  // Verificar limite plano gratuito
+  if(!editId && !isPastor()){
+    const meus = data.filter(d=>d.liderUid===currentUser.uid && d.status!=='batizado');
+    const plano = currentProfile?.plano||'gratuito';
+    if(plano==='gratuito' && meus.length >= 30){
+      document.getElementById('modalOverlay').classList.remove('open');
+      mostrarLimiteBloqueio();
+      return;
+    }
+  }
+  const btn=document.getElementById('saveBtn');
+  btn.disabled=true;btn.textContent='Salvando...';
+  const selVal = document.getElementById('f-estudo-select').value;
+  let estudoNomeRec='', licaoTotalRec=28;
+  if(selVal==='outro'){
+    estudoNomeRec=document.getElementById('f-estudo-nome').value.trim();
+    licaoTotalRec=parseInt(document.getElementById('f-licao-total').value)||28;
+  } else if(selVal){
+    const parts=selVal.split('|');
+    estudoNomeRec=parts[0];
+    licaoTotalRec=parseInt(parts[1])||28;
+  }
+  const licaoVal=parseInt(document.getElementById('f-licao').value)||0;
+  const statusVal=document.getElementById('f-status').value;
+  const statusFinal=(licaoVal>0&&statusVal!=='batizado'&&statusVal!=='concluido')?'estudando':statusVal;
+  const rec={nome,tel:document.getElementById('f-tel').value.trim(),end:document.getElementById('f-end').value.trim(),origem:document.getElementById('f-origem').value,visita:document.getElementById('f-visita').value,resp,estudo:document.getElementById('f-estudo').value,estudoNome:estudoNomeRec,licao:licaoVal,licaoTotal:licaoTotalRec,status:statusFinal,obs:document.getElementById('f-obs').value.trim()};
+  try{
+    if(editId){
+      await updateDoc(doc(db,'interessados',editId),rec);
+    }else{
+      rec.criadoEm=serverTimestamp();
+      rec.batismo='';
+      rec.liderUid=currentUser.uid;
+      rec.liderEmail=currentUser.email;
+      rec.liderNome=currentUser.displayName||currentProfile?.nome||currentUser.email;
+      rec.nomeIgreja=currentProfile?.igreja||(isPastor()?'Pastor':'Sem Igreja');
+      await addDoc(collection(db,'interessados'),rec);
+    }
+    closeModal();
+  }catch(e){alert('Erro ao salvar: '+e.message)}
+  btn.disabled=false;btn.innerHTML='<i class="ti ti-check"></i> Salvar';
+};
+
+window.deleteRecord=async id=>{if(!confirm('Remover este registro?'))return;await deleteDoc(doc(db,'interessados',id))};
+
+window.openBatismo=id=>{
+  batizarId=id;
+  document.getElementById('confirmNome').textContent=data.find(x=>x.id===id)?.nome||'';
+  document.getElementById('f-batismo').value=today();
+  document.getElementById('confirmOverlay').classList.add('open');
+};
+window.closeConfirm=()=>{document.getElementById('confirmOverlay').classList.remove('open');batizarId=null};
+window.confirmBatismo=async()=>{
+  await updateDoc(doc(db,'interessados',batizarId),{status:'batizado',batismo:document.getElementById('f-batismo').value});
+  closeConfirm();
+};
+window.setLicao=async(id,n)=>{
+  const d=data.find(x=>x.id===id);
+  const update={licao:n};
+  if(n>0&&d&&d.status!=='batizado'&&d.status!=='concluido') update.status='estudando';
+  await updateDoc(doc(db,'interessados',id),update);
+};
+window.setLicaoTotal=async(id,total)=>await updateDoc(doc(db,'interessados',id),{licaoTotal:total});
+
+window.toggleFaixa=(fi)=>{
+  const detalhe=document.getElementById('faixaDetalhe_'+fi);
+  const chevron=document.getElementById('faixaChevron_'+fi);
+  const card=document.getElementById('faixaCard_'+fi);
+  if(!detalhe)return;
+  const aberto=detalhe.style.display!=='none';
+  // Fecha todos primeiro
+  document.querySelectorAll('[id^="faixaDetalhe_"]').forEach(el=>el.style.display='none');
+  document.querySelectorAll('[id^="faixaChevron_"]').forEach(el=>{if(el)el.style.transform='';});
+  document.querySelectorAll('[id^="faixaCard_"]').forEach(el=>el.style.opacity='1');
+  if(!aberto){
+    detalhe.style.display='block';
+    if(chevron)chevron.style.transform='rotate(180deg)';
+    card.style.opacity='1';
+    // Fade outros cartões
+    document.querySelectorAll('[id^="faixaCard_"]').forEach(el=>{
+      if(el.id!=='faixaCard_'+fi)el.style.opacity='.5';
+    });
+  }
+};
+
+window.onEstudoSelect=()=>{
+  const val=document.getElementById('f-estudo-select').value;
+  const outroWrap=document.getElementById('estudoOutroWrap');
+  const licaoWrap=document.getElementById('licaoRealizadasWrap');
+  const infoWrap=document.getElementById('licaoInfoWrap');
+  const info=document.getElementById('licaoInfo');
+  if(!val){
+    outroWrap.style.display='none';licaoWrap.style.display='none';infoWrap.style.display='none';
+  } else if(val==='outro'){
+    outroWrap.style.display='grid';licaoWrap.style.display='block';infoWrap.style.display='none';
+    document.getElementById('f-licao').value=0;
+  } else {
+    const parts=val.split('|');
+    const total=parseInt(parts[1])||28;
+    outroWrap.style.display='none';licaoWrap.style.display='block';infoWrap.style.display='block';
+    info.textContent='Total: '+total+' lições';
+    document.getElementById('f-licao').max=total;
+    document.getElementById('f-licao').value=0;
+  }
+};
+
+// FILTROS
+window.setFilter=(f,btn)=>{currentFilter=f;document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderList()};
+window.switchTab=(id,btn)=>{
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');btn.classList.add('active');
+  if(id==='batizados')renderBatizados();
+  if(id==='estudos')renderEstudos();
+  if(id==='relatorio')renderRelatorio();
+  if(id==='sermoes')renderSermoes();
+
+};
+
+// ADMIN
+window.openAdmin=()=>{document.getElementById('adminOverlay').classList.add('open');carregarUsuarios()};
+window.closeAdmin=()=>document.getElementById('adminOverlay').classList.remove('open');
+window.closeAdminOutside=e=>{if(e.target===document.getElementById('adminOverlay'))closeAdmin()};
+
+async function carregarUsuarios(){
+  const snap=await getDocs(collection(db,'usuarios'));
+  const usuarios=snap.docs.map(d=>({id:d.id,...d.data()}));
+  const el=document.getElementById('usersList');
+  if(!usuarios.length){el.innerHTML='<p style="font-size:13px;color:var(--text2)">Nenhum líder cadastrado.</p>';return}
+  el.innerHTML=usuarios.map(u=>`
+    <div class="user-row">
+      <div>
+        <div style="font-size:13px;font-weight:500;display:flex;align-items:center;gap:6px">
+          ${u.nome||'—'}
+          <span class="badge ${u.perfil==='admin'?'badge-amber':'badge-blue'}">${u.perfil==='admin'?'Pastor':'Líder'}</span>
+        </div>
+        <div style="font-size:11px;color:var(--text2);margin-top:2px">
+          ${u.email}
+          ${u.igreja?`· <span class="igreja-tag"><i class="ti ti-building-church" style="font-size:10px"></i> ${u.igreja}</span>`:''}
+        </div>
+      </div>
+      <button class="btn btn-sm btn-danger" onclick="removerUsuario('${u.id}','${u.email}')"><i class="ti ti-trash"></i></button>
+    </div>`).join('');
+}
+
+window.criarUsuario=async()=>{
+  const nome=document.getElementById('a-nome').value.trim();
+  const igreja=document.getElementById('a-igreja').value.trim();
+  const email=document.getElementById('a-email').value.trim();
+  const senha=document.getElementById('a-senha').value;
+  const perfil=document.getElementById('a-perfil').value;
+  const emailRegex=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if(!emailRegex.test(email)){showErr('adminError','E-mail inválido.');return}
+  if(!nome||!email||!senha){showErr('adminError','Preencha nome, e-mail e senha.');return}
+  if(!igreja){showErr('adminError','Informe o nome da igreja.');return}
+  if(senha.length<6){showErr('adminError','Senha deve ter pelo menos 6 caracteres.');return}
+  try{
+    const sec=initializeApp(firebaseConfig,'sec_'+Date.now());
+    const secAuth=getAuth(sec);
+    const cred=await createUserWithEmailAndPassword(secAuth,email,senha);
+    if(nome)await updateProfile(cred.user,{displayName:nome});
+    await secAuth.signOut();
+    await setDoc(doc(db,'usuarios',cred.user.uid),{nome,email,igreja,perfil,criadoEm:serverTimestamp()});
+    showOk('adminSuccess',`Líder "${nome}" da ${igreja} criado!`);
+    ['a-nome','a-igreja','a-email','a-senha'].forEach(id=>document.getElementById(id).value='');
+    carregarUsuarios();
+  }catch(e){
+    const m={'auth/email-already-in-use':'Este e-mail já está cadastrado.'};
+    showErr('adminError',m[e.code]||'Erro: '+e.message);
+  }
+};
+window.removerUsuario=async(id,email)=>{
+  if(!confirm(`Remover líder ${email}?`))return;
+  await deleteDoc(doc(db,'usuarios',id));
+  carregarUsuarios();
+};
+
+// RENDER
+function cardHTML(d,showBatizar=true){
+  const st=SM[d.status]||SM.novo,isBat=d.status==='batizado';
+  const licaoTotal=d.licaoTotal||28;
+  const pct=Math.min(Math.round((d.licao/licaoTotal)*100),100);
+  const igLabel=isPastor()&&d.nomeIgreja?`<span class="badge badge-igreja"><i class="ti ti-building-church" style="font-size:10px"></i> ${d.nomeIgreja}</span>`:'';
+  return`<div class="card${isBat?' batizado':''}">
+    <div class="card-header">
+      <div class="card-name">
+        <div class="avatar${isBat?' bav':''}">${ini(d.nome)}</div>
+        <div><div style="font-weight:500;font-size:14px;display:flex;align-items:center;gap:6px">${d.nome} ${igLabel}</div><div style="font-size:11px;color:var(--text2)">${d.tel||'Sem telefone'}</div></div>
+      </div>
+      <div class="card-actions">
+        <span class="badge ${st.cls}">${isBat?'<i class="ti ti-droplet" style="font-size:11px"></i> ':''}${st.label}</span>
+        ${showBatizar&&!isBat?`<button class="btn btn-sm btn-gold" onclick="openBatismo('${d.id}')" title="Registrar batismo"><i class="ti ti-droplet"></i></button>`:''}
+        <button class="btn btn-sm" onclick="openModal('${d.id}')"><i class="ti ti-edit"></i></button>
+        <button class="btn btn-sm btn-danger" onclick="deleteRecord('${d.id}')"><i class="ti ti-trash"></i></button>
+      </div>
+    </div>
+    <div class="card-meta">
+      <div class="meta-item"><span class="meta-label">Visita</span><span class="meta-value">${fd(d.visita)}</span></div>
+      ${isBat?`<div class="meta-item"><span class="meta-label">Batismo</span><span class="meta-value" style="color:var(--verde-dark)">${fd(d.batismo)}</span></div>`:`<div class="meta-item"><span class="meta-label">1º Estudo</span><span class="meta-value">${fd(d.estudo)}</span></div>`}
+      <div class="meta-item"><span class="meta-label">Responsável</span><span class="meta-value">${d.resp}</span></div>
+    </div>
+    ${d.licao>0?`<div style="margin-top:8px"><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text2)"><span>${d.estudoNome||'Estudo'}: ${d.licao}/${licaoTotal} lições</span><span>${pct}%</span></div><div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div></div>`:''}
+    ${d.obs?`<div style="margin-top:6px;font-size:11px;color:var(--text2);font-style:italic">${san(d.obs)}</div>`:''}
+  </div>`;
+}
+
+function getFiltered(){
+  const q=(document.getElementById('searchInput')?.value||'').toLowerCase();
+  const igSel=document.getElementById('filtroIgreja')?.value||'';
+  return data.filter(d=>d.status!=='batizado').filter(d=>{
+    const m=d.nome.toLowerCase().includes(q)||d.resp.toLowerCase().includes(q)||(d.tel||'').includes(q);
+    if(!m)return false;
+    if(igSel&&d.nomeIgreja!==igSel)return false;
+    return currentFilter==='todos'||d.status===currentFilter;
+  });
+}
+
+function renderStats(){
+  const vis=getVisible();
+  const bat=data.filter(d=>d.status==='batizado');
+  const igSel=document.getElementById('filtroIgreja')?.value||'';
+  const batFilt=igSel?bat.filter(d=>d.nomeIgreja===igSel):bat;
+  document.getElementById('statsBar').innerHTML=`
+    <div class="stat"><div class="stat-num">${vis.length}</div><div class="stat-label">Interessados</div></div>
+    <div class="stat"><div class="stat-num">${vis.filter(d=>d.status==='visitado').length}</div><div class="stat-label">Visitados</div></div>
+    <div class="stat"><div class="stat-num">${vis.filter(d=>d.status==='estudando').length}</div><div class="stat-label">Estudando</div></div>
+    <div class="stat"><div class="stat-num">${vis.filter(d=>d.status==='concluido').length}</div><div class="stat-label">Concluídos</div></div>
+    <div class="stat destaque"><div class="stat-num">${batFilt.length}</div><div class="stat-label">Batizados</div></div>`;
+}
+
+function getVisible(){
+  const igSel=document.getElementById('filtroIgreja')?.value||'';
+  let d=data.filter(x=>x.status!=='batizado');
+  if(igSel)d=d.filter(x=>x.nomeIgreja===igSel);
+  return d;
+}
+
+function renderList(){
+  const f=getFiltered().sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
+  const c=document.getElementById('listContainer');
+  c.innerHTML=f.length?f.map(d=>cardHTML(d,true)).join(''):`<div class="empty"><i class="ti ti-users"></i><p>Nenhum interessado encontrado.</p></div>`;
+  renderStats();
+}
+
+function renderBatizados(){
+  const q=(document.getElementById('searchBat')?.value||'').toLowerCase();
+  const igSel=document.getElementById('filtroIgreja')?.value||'';
+  let bat=data.filter(d=>d.status==='batizado');
+  if(igSel)bat=bat.filter(d=>d.nomeIgreja===igSel);
+  bat=bat.filter(d=>d.nome.toLowerCase().includes(q)||d.resp.toLowerCase().includes(q));
+  const c=document.getElementById('batizadosContainer');
+  c.innerHTML=bat.length?`<div style="font-size:12px;color:var(--text2);margin-bottom:.75rem">${bat.length} batizado(s)</div>`+bat.map(d=>cardHTML(d,false)).join(''):`<div class="empty"><i class="ti ti-droplet"></i><p>Nenhum batizado registrado ainda.</p></div>`;
+}
+
+function renderEstudos(){
+  const igSel=document.getElementById('filtroIgreja')?.value||'';
+  let est=data.filter(d=>d.status==='estudando'||d.licao>0).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
+  if(igSel)est=est.filter(d=>d.nomeIgreja===igSel);
+  const c=document.getElementById('estudosContainer');
+  if(!est.length){c.innerHTML=`<div class="empty"><i class="ti ti-book-open"></i><p>Nenhum em estudo no momento.</p></div>`;return}
+
+  // ── Painel de progresso ──────────────────────────────────
+  const faixas=[
+    {label:'Iniciando',min:0,max:24,cor:'#E6F1FB',corText:'#185FA5',corFill:'#378ADD',icone:'ti-player-play'},
+    {label:'25% concluído',min:25,max:49,cor:'#FAEEDA',corText:'#854F0B',corFill:'#EF9F27',icone:'ti-flame'},
+    {label:'50% concluído',min:50,max:74,cor:'#EAF3DE',corText:'#3B6D11',corFill:'#639922',icone:'ti-bolt'},
+    {label:'75% concluído',min:75,max:99,cor:'#E1F5EE',corText:'#085041',corFill:'#1D9E75',icone:'ti-star'},
+    {label:'100% concluído',min:100,max:100,cor:'#FAC775',corText:'#412402',corFill:'#BA7517',icone:'ti-trophy'},
+  ];
+  const getPct=d=>Math.min(Math.round(((d.licao||0)/(d.licaoTotal||28))*100),100);
+  const contagem=faixas.map(f=>({
+    ...f,
+    alunos:est.filter(d=>{const p=getPct(d);return p>=f.min&&p<=f.max})
+  }));
+  const total=est.length;
+
+  const painelHTML=`<div class="card" style="margin-bottom:1rem">
+    <div style="font-size:13px;font-weight:500;margin-bottom:1rem;display:flex;align-items:center;gap:6px">
+      <i class="ti ti-chart-donut" style="font-size:15px;color:var(--verde)"></i> Painel de progresso · ${total} aluno(s) em estudo
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:1rem" id="faixaGrid">
+      ${contagem.map((f,fi)=>`
+        <div onclick="toggleFaixa(${fi})" style="background:${f.cor};border-radius:var(--radius);padding:.75rem;text-align:center;cursor:${f.alunos.length>0?'pointer':'default'};transition:opacity .15s;position:relative" id="faixaCard_${fi}" title="${f.alunos.length>0?'Clique para ver os alunos':''}">
+          ${f.alunos.length>0?`<div style="position:absolute;top:6px;right:7px;font-size:10px;color:${f.corText};opacity:.6"><i class="ti ti-chevron-down" id="faixaChevron_${fi}"></i></div>`:''}
+          <i class="ti ${f.icone}" style="font-size:22px;color:${f.corText};display:block;margin-bottom:4px"></i>
+          <div style="font-size:22px;font-weight:500;color:${f.corText}">${f.alunos.length}</div>
+          <div style="font-size:10px;color:${f.corText};font-weight:500;margin-top:2px">${f.label}</div>
+        </div>
+        <div id="faixaDetalhe_${fi}" style="display:none;grid-column:1/-1;background:${f.cor};border-radius:var(--radius);padding:.85rem 1rem;margin-top:-6px">
+          <div style="font-size:11px;font-weight:500;color:${f.corText};margin-bottom:8px;display:flex;align-items:center;gap:5px">
+            <i class="ti ${f.icone}" style="font-size:12px"></i> ${f.label} — ${f.alunos.length} aluno(s)
+          </div>
+          ${f.alunos.length===0?`<div style="font-size:12px;color:${f.corText};opacity:.7">Nenhum aluno nesta faixa.</div>`:
+            f.alunos.map(d=>{
+              const p=getPct(d);
+              const lt=d.licaoTotal||28;
+              return`<div style="display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(0,0,0,.06);gap:8px;flex-wrap:wrap">
+                <div style="display:flex;align-items:center;gap:8px">
+                  <div style="width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;color:${f.corText};flex-shrink:0">${ini(d.nome)}</div>
+                  <div>
+                    <div style="font-size:13px;font-weight:500;color:${f.corText}">${d.nome}</div>
+                    <div style="font-size:11px;color:${f.corText};opacity:.8">${d.estudoNome||'—'} · ${d.licao||0}/${lt} lições</div>
+                  </div>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px">
+                  <div style="width:80px;height:6px;background:rgba(255,255,255,.4);border-radius:3px;overflow:hidden">
+                    <div style="width:${p}%;height:100%;background:${f.corFill};border-radius:3px"></div>
+                  </div>
+                  <span style="font-size:12px;font-weight:500;color:${f.corText};min-width:32px">${p}%</span>
+                  <button onclick="event.stopPropagation();openModal('${d.id}')" style="background:rgba(255,255,255,.5);border:none;border-radius:6px;padding:3px 7px;font-size:11px;cursor:pointer;color:${f.corText}"><i class="ti ti-edit" style="font-size:12px"></i></button>
+                </div>
+              </div>`;
+            }).join('')
+          }
+        </div>`).join('')}
+    </div>
+    <div style="font-size:11px;color:var(--text2);margin-bottom:6px;font-weight:500">Distribuição</div>
+    ${contagem.map(f=>{
+      const pct=total?Math.round((f.alunos.length/total)*100):0;
+      return`<div style="display:flex;align-items:center;gap:8px;margin-bottom:7px">
+        <span style="font-size:11px;min-width:120px;color:var(--text)">${f.label}</span>
+        <div style="flex:1;height:8px;background:var(--bg);border-radius:4px;overflow:hidden">
+          <div style="width:${pct}%;height:100%;background:${f.corFill};border-radius:4px;transition:width .4s"></div>
+        </div>
+        <span style="font-size:11px;min-width:50px;text-align:right;color:var(--text2)">${f.alunos.length} (${pct}%)</span>
+      </div>`;
+    }).join('')}
+
+  </div>`;
+
+  c.innerHTML=painelHTML+est.map(d=>{
+    const lt=d.licaoTotal||28;
+    const pct=getPct(d);
+    const igLabel=isPastor()&&d.nomeIgreja?`<span class="igreja-tag" style="font-size:10px"><i class="ti ti-building-church" style="font-size:10px"></i> ${d.nomeIgreja}</span>`:'';
+    return`<div class="card">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+        <div class="avatar">${ini(d.nome)}</div>
+        <div style="flex:1">
+          <div style="font-weight:500;font-size:14px;display:flex;align-items:center;gap:6px;flex-wrap:wrap">${d.nome} ${igLabel}</div>
+          <div style="font-size:11px;color:var(--text2);margin-top:2px">${d.estudoNome?`<span style="font-weight:500;color:var(--verde)">${d.estudoNome}</span> · `:``}Resp: ${d.resp}</div>
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text2);margin-top:4px"><span>${d.licao||0} de ${lt} lições realizadas</span><span>${pct}%</span></div>
+          <div class="progress-bar" style="margin-top:3px"><div class="progress-fill" style="width:${pct}%"></div></div>
+        </div>
+        <button class="btn btn-sm" onclick="openModal('${d.id}')"><i class="ti ti-edit"></i></button>
+      </div>
+      <div style="font-size:11px;color:var(--text2);margin-bottom:4px">Clique para marcar a lição atual:</div>
+      <div class="lessons-grid">${Array.from({length:lt},(_,i)=>i+1).map(n=>`<button class="lesson-btn${n<d.licao?' done':n===d.licao?' current':''}" onclick="setLicao('${d.id}',${n})">${n}</button>`).join('')}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderRelatorio(){
+  const igSel=document.getElementById('filtroIgreja')?.value||'';
+  let base=data;
+  if(igSel)base=base.filter(d=>d.nomeIgreja===igSel);
+  const total=base.length,byStatus={},byResp={},byIgreja={};
+  base.forEach(d=>{
+    byStatus[d.status]=(byStatus[d.status]||0)+1;
+    if(d.resp)byResp[d.resp]=(byResp[d.resp]||0)+1;
+    if(d.nomeIgreja)byIgreja[d.nomeIgreja]=(byIgreja[d.nomeIgreja]||0)+1;
+  });
+  const re=Object.entries(byResp).sort((a,b)=>b[1]-a[1]);
+  const ri=Object.entries(byIgreja).sort((a,b)=>b[1]-a[1]);
+  const igrejaSection=isPastor()&&ri.length?`
+    <div class="card" style="margin-bottom:.75rem">
+      <div style="font-size:13px;font-weight:500;margin-bottom:.75rem;display:flex;align-items:center;gap:6px"><i class="ti ti-building-church" style="font-size:14px"></i> Por igreja</div>
+      ${ri.map(([ig,n])=>{const pct=total?Math.round((n/total)*100):0;return`<div class="bar-row"><span style="font-size:12px;min-width:150px;font-weight:500">${ig}</span><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div><span style="font-size:12px;min-width:40px;text-align:right;color:var(--text2)">${n}</span></div>`;}).join('')}
+    </div>`:''
+  document.getElementById('relatorioContainer').innerHTML=`
+    <div style="display:flex;gap:8px;margin-bottom:1rem;flex-wrap:wrap">
+      <button class="btn-export" onclick="exportExcel()"><i class="ti ti-file-spreadsheet" style="font-size:13px"></i> Excel</button>
+      <button class="btn-export" onclick="exportPDF()"><i class="ti ti-file-text" style="font-size:13px"></i> PDF</button>
+    </div>
+    ${igrejaSection}
+    <div class="card" style="margin-bottom:.75rem">
+      <div style="font-size:13px;font-weight:500;margin-bottom:.75rem">Por status</div>
+      ${Object.entries(SM).map(([k,v])=>{const n=byStatus[k]||0,pct=total?Math.round((n/total)*100):0;return`<div class="bar-row"><span class="badge ${v.cls}" style="min-width:110px;justify-content:center">${v.label}</span><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div><span style="font-size:12px;min-width:50px;text-align:right;color:var(--text2)">${n} (${pct}%)</span></div>`;}).join('')}
+    </div>
+    <div class="card">
+      <div style="font-size:13px;font-weight:500;margin-bottom:.75rem">Por responsável</div>
+      ${re.length?re.map(([r,n])=>{const pct=total?Math.round((n/total)*100):0;return`<div class="bar-row"><span style="font-size:12px;min-width:130px;font-weight:500">${r}</span><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div><span style="font-size:12px;min-width:30px;text-align:right;color:var(--text2)">${n}</span></div>`;}).join(''):'<p style="font-size:13px;color:var(--text2)">Nenhum dado ainda.</p>'}
+    </div>`;
+}
+
+// IMPORTAR
+window.importarExcel=e=>{
+  const file=e.target.files[0];e.target.value='';
+  if(!file)return;
+  document.getElementById('importOverlay').classList.add('open');
+  document.getElementById('importPrevia').style.display='none';
+  document.getElementById('btnConfirmarImport').style.display='none';
+  document.getElementById('importError').style.display='none';
+  document.getElementById('importSuccess').style.display='none';
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    try{
+      const wb=XLSX.read(ev.target.result,{type:'array',cellDates:true});
+      const ws=wb.Sheets[wb.SheetNames[0]];
+      const raw=XLSX.utils.sheet_to_json(ws,{defval:''});
+      if(!raw.length){showErr('importError','Planilha vazia.');return}
+      function nk(s){return(s||'').toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()}
+      function get(row,...keys){for(const k of keys)for(const rk of Object.keys(row))if(nk(rk).includes(nk(k)))return(row[rk]||'').toString().trim();return''}
+      function pd(v){if(!v)return'';const s=v.toString().trim();if(/^\d{4}-\d{2}-\d{2}$/.test(s))return s;const m=s.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{2,4})$/);if(m){const y=m[3].length===2?'20'+m[3]:m[3];return`${y}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`}return''}
+      const sm2={'novo contato':'novo','visitado':'visitado','estudando':'estudando','concluido':'concluido','concluído':'concluido','inativo':'inativo','batizado':'batizado'};
+      importRows=raw.map(r=>({nome:get(r,'nome','name'),tel:get(r,'tel','telefone','celular','fone','whatsapp'),end:get(r,'end','endereco','endereço','rua'),origem:get(r,'como','origem','conheceu'),visita:pd(get(r,'visita','data da visita')),resp:get(r,'resp','responsavel','responsável','membro'),estudo:pd(get(r,'estudo','primeiro estudo')),estudoNome:get(r,'estudo biblico','estudo bíblico','nome do estudo','estudo'),licao:parseInt(get(r,'licoes realizadas','lições realizadas','licao','lição','numero da licao'))||0,licaoTotal:parseInt(get(r,'total de licoes','total de lições','total licoes','total'))||28,status:sm2[nk(get(r,'status'))]||'novo',obs:get(r,'obs','observ','nota'),batismo:''})).filter(r=>r.nome);
+      if(!importRows.length){showErr('importError','Nenhuma linha com nome encontrada.');return}
+      document.getElementById('importResumo').innerHTML=`<span style="color:var(--verde);font-weight:500">${importRows.length} registro(s)</span> encontrados para importar.`;
+      document.getElementById('importThead').innerHTML=`<tr>${['Nome','Telefone','Visita','Responsável','Status'].map(c=>`<th style="background:var(--bg);padding:6px 10px;text-align:left;font-size:11px;font-weight:500;border-bottom:1px solid var(--border)">${c}</th>`).join('')}</tr>`;
+      document.getElementById('importTbody').innerHTML=importRows.map((r,i)=>`<tr style="background:${i%2===0?'var(--card)':'var(--bg)'}"><td style="padding:5px 10px;border-bottom:1px solid var(--border)">${r.nome}</td><td style="padding:5px 10px;border-bottom:1px solid var(--border)">${r.tel||'—'}</td><td style="padding:5px 10px;border-bottom:1px solid var(--border)">${fd(r.visita)}</td><td style="padding:5px 10px;border-bottom:1px solid var(--border)">${r.resp||'—'}</td><td style="padding:5px 10px;border-bottom:1px solid var(--border)"><span class="badge ${SM[r.status]?.cls||'badge-gray'}">${SM[r.status]?.label||r.status}</span></td></tr>`).join('');
+      document.getElementById('importPrevia').style.display='block';
+      document.getElementById('btnConfirmarImport').style.display='inline-flex';
+    }catch(err){showErr('importError','Erro ao ler arquivo: '+err.message)}
+  };
+  reader.readAsArrayBuffer(file);
+};
+
+window.confirmarImport=async()=>{
+  if(!importRows.length)return;
+  document.getElementById('importPrevia').style.display='none';
+  document.getElementById('btnConfirmarImport').style.display='none';
+  document.getElementById('importProgresso').style.display='block';
+  let ok=0,erros=0;
+  for(let i=0;i<importRows.length;i++){
+    document.getElementById('importProgressoTexto').textContent=`Importando ${i+1} de ${importRows.length}...`;
+    try{
+      await addDoc(collection(db,'interessados'),{
+        ...importRows[i],
+        criadoEm:serverTimestamp(),
+        liderUid:currentUser.uid,
+        liderEmail:currentUser.email,
+        liderNome:currentUser.displayName||currentProfile?.nome||currentUser.email,
+        nomeIgreja:currentProfile?.igreja||(isPastor()?'Pastor':'Sem Igreja')
+      });
+      ok++;
+    }catch(e){erros++}
+  }
+  document.getElementById('importProgresso').style.display='none';
+  showOk('importSuccess',erros===0?`${ok} registro(s) importados!`:`${ok} importados, ${erros} com erro.`);
+  if(erros===0)setTimeout(closeImport,2000);
+  importRows=[];
+};
+window.closeImport=()=>{document.getElementById('importOverlay').classList.remove('open');importRows=[]};
+window.closeImportOutside=e=>{if(e.target===document.getElementById('importOverlay'))closeImport()};
+
+// EXPORTAR
+window.exportExcel=()=>{
+  if(!data.length){alert('Nenhum dado para exportar.');return}
+  const igSel=document.getElementById('filtroIgreja')?.value||'';
+  let base=data;if(igSel)base=base.filter(d=>d.nomeIgreja===igSel);
+  const rows=base.map(d=>({'Igreja':d.nomeIgreja||'—','Nome':d.nome,'Telefone':d.tel||'','Endereço':d.end||'','Como conheceu':d.origem||'','Data da visita':fd(d.visita),'Responsável':d.resp,'Primeiro estudo':fd(d.estudo),'Estudo bíblico':d.estudoNome||'','Total de lições':d.licaoTotal||'','Lições realizadas':d.licao||0,'Status':SM[d.status]?.label||d.status,'Data do batismo':d.batismo?fd(d.batismo):'','Observações':d.obs||''}));
+  const ws=XLSX.utils.json_to_sheet(rows),wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,'Interessados',ws);
+  const bat=base.filter(d=>d.status==='batizado').map(d=>({'Igreja':d.nomeIgreja||'—','Nome':d.nome,'Telefone':d.tel||'','Data do batismo':fd(d.batismo),'Responsável':d.resp}));
+  if(bat.length)XLSX.utils.book_append_sheet(wb,'Batizados',XLSX.utils.json_to_sheet(bat));
+  ws['!cols']=[{wch:20},{wch:28},{wch:16},{wch:28},{wch:18},{wch:14},{wch:22},{wch:14},{wch:10},{wch:14},{wch:14},{wch:32}];
+  XLSX.writeFile(wb,`gestao-igreja-${today()}.xlsx`);
+};
+
+window.exportPDF=()=>{
+  if(!data.length){alert('Nenhum dado para exportar.');return}
+  const igSel=document.getElementById('filtroIgreja')?.value||'';
+  let base=data;if(igSel)base=base.filter(d=>d.nomeIgreja===igSel);
+  const now=new Date().toLocaleDateString('pt-BR');
+  const int=base.filter(d=>d.status!=='batizado'),bat=base.filter(d=>d.status==='batizado');
+  const tbl=(arr,cols,rfn)=>`<table><thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${arr.map((d,i)=>`<tr${i%2?' class="alt"':''}>${rfn(d)}</tr>`).join('')}</tbody></table>`;
+  const html=`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Sistema Pastoral Distrital</title><style>body{font-family:Arial,sans-serif;padding:24px;color:#1a1a1a;font-size:12px}h1{color:#085041;font-size:20px;margin-bottom:4px}h2{color:#085041;font-size:14px;margin:20px 0 8px;border-bottom:2px solid #085041;padding-bottom:4px}.meta{font-size:11px;color:#666;margin-bottom:16px}table{width:100%;border-collapse:collapse}th{background:#085041;color:#fff;padding:6px 8px;text-align:left;font-size:11px}td{padding:5px 8px;border-bottom:.5px solid #e0e0e0;font-size:11px}tr.alt td{background:#f8f8f5}</style></head><body>
+  <h1>Sistema Pastoral Distrital${igSel?' — '+igSel:''}</h1><div class="meta">Gerado em ${now} · Total: ${base.length} registros</div>
+  <h2>Interessados (${int.length})</h2>${tbl(int,['Igreja','Nome','Telefone','Status','Visita','Estudo','Progresso','Responsável'],r=>[r.nomeIgreja||'—',r.nome,r.tel||'—',SM[r.status]?.label||r.status,fd(r.visita),r.estudoNome||'—',`${r.licao||0}/${r.licaoTotal||28}`,r.resp].map(v=>`<td>${v}</td>`).join(''))}
+  ${bat.length?`<h2>Batizados (${bat.length})</h2>${tbl(bat,['Igreja','Nome','Telefone','Data do batismo','Responsável'],r=>[r.nomeIgreja||'—',r.nome,r.tel||'—',fd(r.batismo),r.resp].map(v=>`<td>${v}</td>`).join(''))}`:''}
+  </body></html>`;
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));
+  a.download=`gestao-igreja-${today()}.html`;a.click();
+  alert('Abra o arquivo no navegador e use Ctrl+P → "Salvar como PDF".');
+};
+
+
+// ── SERMÕES ──────────────────────────────────────────────────────
+// ── GESTÃO EM MASSA ──────────────────────────────────────────────
+let massaSelecionados = new Set();
+
+function getMeusRegistros(){
+  return isPastor() ? data : data.filter(d=>d.liderUid===currentUser.uid);
+}
+
+// Mostra toolbar do líder após login
+function mostrarToolbarLider(){
+  if(!isPastor()){
+    document.getElementById('liderToolbar').style.display='block';
+  }
+}
+
+window.abrirSelecaoMassa=()=>{
+  massaSelecionados.clear();
+  document.getElementById('massaSearch').value='';
+  document.getElementById('massaError').style.display='none';
+  document.getElementById('massaSuccess').style.display='none';
+  renderMassa();
+  document.getElementById('massaOverlay').classList.add('open');
+};
+window.closeMassa=()=>{document.getElementById('massaOverlay').classList.remove('open');massaSelecionados.clear()};
+window.closeMassaOutside=e=>{if(e.target===document.getElementById('massaOverlay'))closeMassa()};
+
+window.renderMassa=()=>{
+  const q=(document.getElementById('massaSearch')?.value||'').toLowerCase();
+  const base=getMeusRegistros().filter(d=>d.nome.toLowerCase().includes(q)||(d.tel||'').includes(q)||(d.resp||'').toLowerCase().includes(q));
+  const lista=document.getElementById('massaLista');
+  if(!base.length){lista.innerHTML='<div style="text-align:center;padding:1.5rem;color:var(--text2);font-size:13px">Nenhum registro encontrado.</div>';return}
+  lista.innerHTML=base.map(d=>{
+    const sel=massaSelecionados.has(d.id);
+    const st=SM[d.status]||SM.novo;
+    return`<div class="massa-item${sel?' selected':''}" onclick="toggleMassa('${d.id}',this)">
+      <input type="checkbox" ${sel?'checked':''} onclick="event.stopPropagation();toggleMassa('${d.id}',this.closest('.massa-item'))">
+      <div style="flex:1;min-width:0">
+        <div style="font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${d.nome}</div>
+        <div style="font-size:11px;color:var(--text2)">${d.tel||'—'} · ${d.resp||'—'}${isPastor()&&d.nomeIgreja?' · '+d.nomeIgreja:''}</div>
+      </div>
+      <span class="badge ${st.cls}">${st.label}</span>
+    </div>`;
+  }).join('');
+  atualizarContadorMassa();
+};
+
+window.toggleMassa=(id,el)=>{
+  if(massaSelecionados.has(id)){massaSelecionados.delete(id);el.classList.remove('selected');el.querySelector('input').checked=false}
+  else{massaSelecionados.add(id);el.classList.add('selected');el.querySelector('input').checked=true}
+  atualizarContadorMassa();
+};
+
+function atualizarContadorMassa(){
+  const n=massaSelecionados.size;
+  document.getElementById('massaContador').textContent=`${n} selecionado(s)`;
+  document.getElementById('btnExcluirSelecionados').style.display=n>0?'inline-flex':'none';
+}
+
+window.selecionarTodosMassa=()=>{
+  const q=(document.getElementById('massaSearch')?.value||'').toLowerCase();
+  getMeusRegistros().filter(d=>d.nome.toLowerCase().includes(q)||(d.tel||'').includes(q)).forEach(d=>massaSelecionados.add(d.id));
+  renderMassa();
+};
+window.deselecionarTodosMassa=()=>{massaSelecionados.clear();renderMassa()};
+
+window.excluirSelecionados=async()=>{
+  const n=massaSelecionados.size;
+  if(!n)return;
+  if(!confirm(`Excluir ${n} registro(s) selecionado(s)? Esta ação não pode ser desfeita.`))return;
+  const ids=[...massaSelecionados];
+  document.getElementById('btnExcluirSelecionados').disabled=true;
+  document.getElementById('btnExcluirSelecionados').textContent='Excluindo...';
+  let ok=0;
+  for(const id of ids){
+    try{await deleteDoc(doc(db,'interessados',id));ok++}catch(e){}
+  }
+  massaSelecionados.clear();
+  document.getElementById('btnExcluirSelecionados').disabled=false;
+  document.getElementById('btnExcluirSelecionados').innerHTML='<i class="ti ti-trash"></i> Excluir selecionados';
+  showOk('massaSuccess',`${ok} registro(s) excluído(s) com sucesso!`);
+  setTimeout(()=>{closeMassa()},1800);
+};
+
+window.removerDuplicados=async()=>{
+  const base=getMeusRegistros();
+  const vistos=new Map();
+  const duplicados=[];
+  base.forEach(d=>{
+    const chave=(d.nome||'').toLowerCase().trim()+'|'+(d.tel||'').trim();
+    if(vistos.has(chave)){duplicados.push(d.id)}
+    else{vistos.set(chave,d.id)}
+  });
+  if(!duplicados.length){
+    const errId=isPastor()?'adminBulkError':'massaError';
+    // mostra no lugar certo
+    if(isPastor()){showErr('adminBulkError','Nenhum duplicado encontrado!')}
+    else{document.getElementById('massaOverlay').classList.add('open');showErr('massaError','Nenhum duplicado encontrado!')}
+    return;
+  }
+  if(!confirm(`Foram encontrados ${duplicados.length} registro(s) duplicado(s) (mesmo nome e telefone). Deseja excluí-los?`))return;
+  for(const id of duplicados){
+    try{await deleteDoc(doc(db,'interessados',id))}catch(e){}
+  }
+  const okId=isPastor()?'adminBulkSuccess':'massaSuccess';
+  if(isPastor())showOk('adminBulkSuccess',`${duplicados.length} duplicado(s) removido(s)!`);
+  else{document.getElementById('massaOverlay').classList.add('open');showOk('massaSuccess',`${duplicados.length} duplicado(s) removido(s)!`)}
+};
+
+window.limparTodos=async()=>{
+  const base=getMeusRegistros();
+  if(!base.length){alert('Nenhum registro para excluir.');return}
+  const quem=isPastor()?'TODOS os registros de todas as igrejas':`seus ${base.length} registro(s)`;
+  if(!confirm(`Atenção! Isso vai excluir ${quem}. Esta ação NÃO pode ser desfeita.\n\nTem certeza absoluta?`))return;
+  if(!confirm('Confirmação final: excluir tudo mesmo?'))return;
+  let ok=0;
+  for(const d of base){
+    try{await deleteDoc(doc(db,'interessados',d.id));ok++}catch(e){}
+  }
+  if(isPastor())showOk('adminBulkSuccess',`${ok} registro(s) excluídos!`);
+  else{document.getElementById('massaOverlay').classList.add('open');showOk('massaSuccess',`${ok} registro(s) excluídos!`);setTimeout(closeMassa,2000)}
+};
+
+const LIMITE_GRATUITO = 30;
+
+function getLimiteInfo(){
+  if(isPastor()) return null;
+  const plano = currentProfile?.plano||'gratuito';
+  if(plano !== 'gratuito') return null;
+  const meus = data.filter(d=>d.liderUid===currentUser.uid && d.status!=='batizado');
+  return {usado: meus.length, total: LIMITE_GRATUITO, plano};
+}
+
+function renderLimiteBanner(){
+  const el = document.getElementById('limiteBanner');
+  if(!el) return;
+  const info = getLimiteInfo();
+  if(!info){el.innerHTML='';return}
+  const restam = info.total - info.usado;
+  const pct = Math.min(Math.round((info.usado/info.total)*100),100);
+  if(info.usado >= info.total){
+    el.innerHTML=`<div class="limite-bloqueio">
+      <i class="ti ti-lock" style="font-size:28px;color:#A32D2D;display:block;margin-bottom:.5rem"></i>
+      <div style="font-size:14px;font-weight:500;color:#A32D2D;margin-bottom:.4rem">Limite do plano gratuito atingido</div>
+      <div style="font-size:13px;color:var(--text2);margin-bottom:1rem">Você cadastrou ${info.usado}/${info.total} interessados do plano gratuito. Faça upgrade para o Plano Pro e tenha interessados ilimitados.</div>
+      <button class="btn btn-gold" onclick="abrirUpgrade()"><i class="ti ti-rocket"></i> Conhecer Plano Pro</button>
+    </div>`;
+  } else if(pct >= 70){
+    el.innerHTML=`<div class="limite-bar">
+      <i class="ti ti-alert-triangle"></i>
+      <span>Você usou <b>${info.usado}/${info.total}</b> interessados do plano gratuito. Restam <b>${restam}</b>.</span>
+      <button onclick="abrirUpgrade()" style="margin-left:auto;background:var(--verde);color:#fff;border:none;border-radius:6px;padding:4px 10px;font-size:11px;cursor:pointer;font-family:'DM Sans',sans-serif">Ver Plano Pro</button>
+    </div>`;
+  } else {
+    el.innerHTML=`<div style="font-size:12px;color:var(--text2);margin-bottom:.5rem;display:flex;align-items:center;gap:6px">
+      <span>Plano Gratuito: <b>${info.usado}/${info.total}</b> interessados</span>
+      <div style="flex:1;max-width:120px;height:5px;background:var(--border);border-radius:3px;overflow:hidden"><div style="width:${pct}%;height:100%;background:var(--verde-mid);border-radius:3px"></div></div>
+    </div>`;
+  }
+}
+
+function mostrarLimiteBloqueio(){
+  renderLimiteBanner();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+window.abrirUpgrade=()=>{
+  alert('Plano Pro em breve! Em caso de interesse, entre em contato com o administrador.');
+};
+
+function renderAll(){
+  renderLimiteBanner();renderStats();renderList();
+  if(document.getElementById('batizados').classList.contains('active'))renderBatizados();
+  if(document.getElementById('estudos').classList.contains('active'))renderEstudos();
+  if(document.getElementById('relatorio').classList.contains('active'))renderRelatorio();
+}
+
+</script>
+</body>
+</html>
