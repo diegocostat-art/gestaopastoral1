@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' https:; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com https://cdn.jsdelivr.net; connect-src https://*.googleapis.com https://*.firebaseio.com https://*.firebase.google.com; img-src 'self' data: https:;">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Distrito Primavera do Leste — Gestão de Interessados</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --accent:#1a6b52;--accent-light:#f0f9f5;--accent-mid:#2d9e76;
+  --text:#111;--text2:#6b7280;--text3:#9ca3af;
+  --bg:#fafafa;--card:#fff;--border:#e5e7eb;--border2:#f3f4f6;
+  --radius:8px;--radius-lg:14px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.97);border-bottom:1px solid var(--border);padding:.875rem 2rem;display:flex;align-items:center;gap:16px}
+.nav-brand{display:flex;align-items:center;gap:10px}
+.nav-icon{width:32px;height:32px;border-radius:6px;background:#111;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px}
+.nav-brand-text{font-size:14px;font-weight:600;color:var(--text);letter-spacing:-.01em}
+.nav-brand-sub{font-size:11px;color:var(--text2);margin-top:1px}
+.nav-links{display:flex;gap:2px;margin-left:2.5rem}
+.nav-link{padding:6px 12px;font-size:13px;border-radius:6px;cursor:pointer;color:var(--text2);background:transparent;border:none;font-family:'Inter',sans-serif;font-weight:500;transition:all .15s;text-decoration:none}
+.nav-link:hover{color:var(--text);background:var(--border2)}
+.nav-link.active{color:var(--text);background:var(--border2)}
+.nav-right{margin-left:auto}
+.btn-entrar{padding:8px 18px;font-size:13px;border-radius:var(--radius);background:var(--text);color:#fff;border:none;cursor:pointer;font-family:'Inter',sans-serif;font-weight:500;transition:all .15s;text-decoration:none;display:inline-flex;align-items:center;gap:7px;letter-spacing:-.01em}
+.btn-entrar:hover{background:#333}
+
+.page{display:none}.page.active{display:block}
+
+/* HERO */
+.hero{padding:5rem 2rem 4rem;max-width:800px;margin:0 auto;text-align:center}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:1.5rem;padding:4px 12px;border:1px solid var(--border);border-radius:20px}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(2rem,5vw,3.25rem);line-height:1.2;color:var(--text);letter-spacing:-.02em;margin-bottom:1.25rem}
+.hero h1 em{font-style:italic;color:var(--accent)}
+.hero-sub{font-size:1rem;color:var(--text2);line-height:1.75;max-width:520px;margin:0 auto 2.5rem}
+.hero-pastor{display:inline-flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--border);border-radius:40px;padding:6px 16px 6px 8px;margin-bottom:2rem}
+.pastor-av{width:32px;height:32px;border-radius:50%;background:#111;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600}
+.pastor-nm{font-size:13px;font-weight:500;color:var(--text)}
+.pastor-cargo{font-size:11px;color:var(--text2)}
+.hero-cta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:1rem}
+.btn-primary{padding:11px 24px;font-size:13px;border-radius:var(--radius);background:var(--text);color:#fff;border:none;cursor:pointer;font-family:'Inter',sans-serif;font-weight:500;transition:all .15s;text-decoration:none;display:inline-flex;align-items:center;gap:7px}
+.btn-primary:hover{background:#333;transform:translateY(-1px)}
+.btn-secondary{padding:11px 24px;font-size:13px;border-radius:var(--radius);background:var(--card);color:var(--text);border:1px solid var(--border);cursor:pointer;font-family:'Inter',sans-serif;font-weight:500;transition:all .15s;text-decoration:none;display:inline-flex;align-items:center;gap:7px}
+.btn-secondary:hover{background:var(--border2)}
+.hero-note{font-size:12px;color:var(--text3)}
+
+/* STATS CARDS */
+.stats-wrap{max-width:900px;margin:0 auto;padding:0 2rem 4rem}
+.stats-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.s-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem 1rem;text-align:center;transition:box-shadow .2s}
+.s-card:hover{box-shadow:0 4px 20px rgba(0,0,0,.06)}
+.s-num{font-size:26px;font-weight:600;color:var(--text);letter-spacing:-.03em;margin-bottom:3px}
+.s-label{font-size:11px;color:var(--text2);font-weight:500}
+.s-icon{font-size:18px;color:var(--text3);margin-bottom:.5rem}
+.s-card.hl{background:var(--accent-light);border-color:#b8ddd0}
+.s-card.hl .s-num{color:var(--accent)}
+.s-card.hl .s-label{color:var(--accent)}
+.s-card.hl .s-icon{color:var(--accent-mid)}
+
+/* DIVISOR */
+.divider{border:none;border-top:1px solid var(--border);margin:0}
+
+/* CONTEÚDO INÍCIO */
+.content{max-width:900px;margin:0 auto;padding:3rem 2rem}
+.blk-title{font-size:13px;font-weight:600;color:var(--text);letter-spacing:-.01em;margin-bottom:1rem;display:flex;align-items:center;gap:7px}
+.blk-title i{color:var(--text3);font-size:15px}
+
+/* IGREJAS */
+.igrejas-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-bottom:2.5rem}
+.ig-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.1rem 1.25rem;transition:box-shadow .2s}
+.ig-card:hover{box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.ig-card-top{display:flex;align-items:center;gap:9px;margin-bottom:.85rem}
+.ig-av{width:34px;height:34px;border-radius:7px;background:#111;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:600;flex-shrink:0}
+.ig-name{font-size:13px;font-weight:600;line-height:1.3}
+.ig-lider{font-size:11px;color:var(--text2)}
+.ig-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.ig-n{background:var(--bg);border-radius:6px;padding:.45rem;text-align:center}
+.ig-n-val{font-size:15px;font-weight:600;color:var(--text)}
+.ig-n-lbl{font-size:9px;color:var(--text2);font-weight:500;text-transform:uppercase;letter-spacing:.04em}
+
+/* PROGRESSO */
+.prog-wrap{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem 1.5rem;margin-bottom:2.5rem}
+.prog-row{display:flex;align-items:center;gap:12px;margin-bottom:9px}
+.prog-row:last-child{margin-bottom:0}
+.prog-label{font-size:12px;color:var(--text2);min-width:140px;font-weight:500}
+.prog-bar{flex:1;height:6px;background:var(--border2);border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;border-radius:3px;transition:width .4s}
+.prog-val{font-size:12px;color:var(--text2);min-width:55px;text-align:right}
+
+/* RECENTES */
+.rec-wrap{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:2.5rem}
+.rec-row{display:flex;align-items:center;gap:12px;padding:.75rem 1.25rem;border-bottom:1px solid var(--border2);transition:background .1s}
+.rec-row:last-child{border-bottom:none}
+.rec-row:hover{background:var(--bg)}
+.rec-av{width:30px;height:30px;border-radius:50%;background:#111;color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0}
+.rec-name{font-size:13px;font-weight:500}
+.rec-meta{font-size:11px;color:var(--text2)}
+.chip{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:500;white-space:nowrap}
+.chip-green{background:#ecfdf5;color:#065f46}
+.chip-blue{background:#eff6ff;color:#1d4ed8}
+.chip-amber{background:#fffbeb;color:#92400e}
+.chip-gray{background:#f9fafb;color:#374151;border:1px solid var(--border)}
+.chip-gold{background:#fef3c7;color:#92400e}
+
+/* FUNCIONALIDADES */
+.feat-page{max-width:900px;margin:0 auto;padding:4rem 2rem}
+.feat-header{max-width:520px;margin:0 auto 3rem;text-align:center}
+.feat-header h2{font-family:'Playfair Display',serif;font-size:clamp(1.5rem,3vw,2rem);letter-spacing:-.02em;margin-bottom:.75rem}
+.feat-header p{font-size:.9rem;color:var(--text2);line-height:1.7}
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1px;background:var(--border);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden}
+.feat-item{background:var(--card);padding:1.5rem;transition:background .15s}
+.feat-item:hover{background:#fafafa}
+.feat-num{font-size:11px;font-weight:600;color:var(--text3);margin-bottom:.75rem;letter-spacing:.05em}
+.feat-title{font-size:14px;font-weight:600;margin-bottom:.4rem;letter-spacing:-.01em}
+.feat-desc{font-size:13px;color:var(--text2);line-height:1.6}
+
+/* CONTATO */
+.cont-page{max-width:520px;margin:0 auto;padding:4rem 2rem}
+.cont-header{margin-bottom:2.5rem}
+.cont-av{width:64px;height:64px;border-radius:12px;background:#111;display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;font-weight:600;margin-bottom:1.25rem}
+.cont-header h2{font-family:'Playfair Display',serif;font-size:1.75rem;letter-spacing:-.02em;margin-bottom:.25rem}
+.cont-header p{font-size:14px;color:var(--text2)}
+.cont-info{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:1.5rem}
+.cont-row{display:flex;align-items:center;gap:12px;padding:.9rem 1.25rem;border-bottom:1px solid var(--border2)}
+.cont-row:last-child{border-bottom:none}
+.cont-ic{width:32px;height:32px;border-radius:6px;background:var(--bg);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--text2);font-size:14px;flex-shrink:0}
+.cont-lbl{font-size:11px;color:var(--text2);margin-bottom:1px}
+.cont-val{font-size:13px;font-weight:500}
+.aviso{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.1rem 1.25rem;font-size:13px;color:var(--text2);line-height:1.65}
+.aviso strong{color:var(--text);font-weight:600}
+
+/* FOOTER */
+footer{border-top:1px solid var(--border);padding:1.5rem 2rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem}
+.foot-brand{font-size:13px;font-weight:600;color:var(--text)}
+.foot-sub{font-size:12px;color:var(--text3)}
+
+.spinner{width:24px;height:24px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;margin:1.5rem auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-box{text-align:center;padding:2rem;color:var(--text2);font-size:13px}
+
+@media(max-width:700px){
+  .stats-grid{grid-template-columns:repeat(3,1fr)}
+  .nav-links{display:none}
+  nav{padding:.75rem 1rem}
+  .hero{padding:3rem 1.25rem 2.5rem}
+  .stats-wrap,.content,.feat-page,.cont-page{padding-left:1.25rem;padding-right:1.25rem}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">
+    <div class="nav-icon"><i class="ti ti-building-church"></i></div>
+    <div>
+      <div class="nav-brand-text">Distrito Primavera do Leste</div>
+      <div class="nav-brand-sub">Pr. Diego Oliveira</div>
+    </div>
+  </div>
+  <div class="nav-links">
+    <a class="nav-link active" onclick="showPage('inicio',this)">Início</a>
+    <a class="nav-link" onclick="showPage('funcionalidades',this)">Funcionalidades</a>
+    <a class="nav-link" onclick="showPage('contato',this)">Contato</a>
+  </div>
+  <div class="nav-right">
+    <a href="app.html" class="btn-entrar"><i class="ti ti-login" style="font-size:14px"></i> Entrar no sistema</a>
+  </div>
+</nav>
+
+<!-- ══════════ INÍCIO ══════════ -->
+<div id="page-inicio" class="page active">
+
+  <div class="hero">
+    <div class="hero-eyebrow"><i class="ti ti-map-pin" style="font-size:11px"></i> Primavera do Leste · MT</div>
+    <div class="hero-pastor">
+      <div class="pastor-av">DO</div>
+      <div>
+        <div class="pastor-nm">Pr. Diego Oliveira</div>
+        <div class="pastor-cargo">Pastor Distrital</div>
+      </div>
+    </div>
+    <h1>Gestão de <em>Interessados</em><br>do Distrito</h1>
+    <p class="hero-sub">Acompanhe visitantes, gerencie estudos bíblicos e registre batismos de todas as igrejas do distrito em um só lugar.</p>
+    <div class="hero-cta">
+      <a href="app.html" class="btn-primary"><i class="ti ti-login" style="font-size:14px"></i> Acessar o sistema</a>
+      <a class="btn-secondary" onclick="showPage('funcionalidades',document.querySelectorAll('.nav-link')[1])"><i class="ti ti-list" style="font-size:14px"></i> Ver funcionalidades</a>
+    </div>
+    <p class="hero-note">Acesso restrito aos líderes e pastores do distrito</p>
+  </div>
+
+  <div class="stats-wrap">
+    <div class="stats-grid">
+      <div class="s-card"><div class="s-icon"><i class="ti ti-users"></i></div><div class="s-num" id="hc-int">—</div><div class="s-label">Interessados</div></div>
+      <div class="s-card"><div class="s-icon"><i class="ti ti-map-pin"></i></div><div class="s-num" id="hc-vis">—</div><div class="s-label">Visitados</div></div>
+      <div class="s-card"><div class="s-icon"><i class="ti ti-book-open"></i></div><div class="s-num" id="hc-est">—</div><div class="s-label">Estudando</div></div>
+      <div class="s-card"><div class="s-icon"><i class="ti ti-circle-check"></i></div><div class="s-num" id="hc-con">—</div><div class="s-label">Concluídos</div></div>
+      <div class="s-card hl"><div class="s-icon"><i class="ti ti-droplet"></i></div><div class="s-num" id="hc-bat">—</div><div class="s-label">Batizados</div></div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="content">
+
+    <div class="blk-title"><i class="ti ti-building-church"></i> Igrejas do distrito</div>
+    <div class="igrejas-grid" id="igrejasGrid">
+      <div class="loading-box" style="grid-column:1/-1"><div class="spinner"></div>Carregando...</div>
+    </div>
+
+    <div class="blk-title"><i class="ti ti-chart-bar"></i> Progresso dos estudos</div>
+    <div class="prog-wrap" id="progressoGeral">
+      <div class="loading-box"><div class="spinner"></div></div>
+    </div>
+
+    <div class="blk-title"><i class="ti ti-clock"></i> Cadastros recentes</div>
+    <div class="rec-wrap" id="recentesList">
+      <div class="loading-box"><div class="spinner"></div></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════ FUNCIONALIDADES ══════════ -->
+<div id="page-funcionalidades" class="page">
+  <div class="feat-page">
+    <div class="feat-header">
+      <p style="font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.75rem">Funcionalidades</p>
+      <h2>Tudo que seu distrito precisa</h2>
+      <p>Desenvolvido para o Distrito Primavera do Leste acompanhar o crescimento espiritual dos interessados em todas as igrejas.</p>
+    </div>
+    <div class="feat-grid">
+      <div class="feat-item"><div class="feat-num">01</div><div class="feat-title">Cadastro completo</div><div class="feat-desc">Nome, telefone, endereço, data da visita, como conheceu e muito mais.</div></div>
+      <div class="feat-item"><div class="feat-num">02</div><div class="feat-title">Estudos bíblicos</div><div class="feat-desc">Acompanhe o progresso por estudo: Ouvindo a Voz de Deus, Ensinos de Jesus, Santuário e outros.</div></div>
+      <div class="feat-item"><div class="feat-num">03</div><div class="feat-title">Registro de batismos</div><div class="feat-desc">Converta interessados em batizados com um clique. Histórico completo com data e responsável.</div></div>
+      <div class="feat-item"><div class="feat-num">04</div><div class="feat-title">Visão por igreja</div><div class="feat-desc">O pastor distrital vê todos. Cada líder acessa apenas os registros da sua própria igreja.</div></div>
+      <div class="feat-item"><div class="feat-num">05</div><div class="feat-title">Relatórios visuais</div><div class="feat-desc">Gráficos de progresso, distribuição por faixas e ranking por responsável.</div></div>
+      <div class="feat-item"><div class="feat-num">06</div><div class="feat-title">Exportar Excel e PDF</div><div class="feat-desc">Exporte toda a base em planilha ou PDF. Importe listas existentes de uma só vez.</div></div>
+      <div class="feat-item"><div class="feat-num">07</div><div class="feat-title">Login seguro</div><div class="feat-desc">Acesse com conta Google ou e-mail e senha. Dados protegidos no Firebase Google.</div></div>
+      <div class="feat-item"><div class="feat-num">08</div><div class="feat-title">Qualquer dispositivo</div><div class="feat-desc">Celular, tablet ou computador. Acesse de qualquer lugar, a qualquer hora.</div></div>
+    </div>
+    <div style="text-align:center;margin-top:2.5rem">
+      <a href="app.html" class="btn-primary"><i class="ti ti-login" style="font-size:14px"></i> Acessar o sistema</a>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ CONTATO ══════════ -->
+<div id="page-contato" class="page">
+  <div class="cont-page">
+    <div class="cont-header">
+      <div class="cont-av">DO</div>
+      <h2>Pr. Diego Oliveira</h2>
+      <p>Pastor Distrital · Primavera do Leste, MT</p>
+    </div>
+    <div class="cont-info">
+      <div class="cont-row">
+        <div class="cont-ic"><i class="ti ti-map-pin"></i></div>
+        <div><div class="cont-lbl">Localização</div><div class="cont-val">Primavera do Leste, MT</div></div>
+      </div>
+      <div class="cont-row">
+        <div class="cont-ic"><i class="ti ti-building-church"></i></div>
+        <div><div class="cont-lbl">Cargo</div><div class="cont-val">Pastor Distrital</div></div>
+      </div>
+      <div class="cont-row">
+        <div class="cont-ic"><i class="ti ti-shield-lock"></i></div>
+        <div><div class="cont-lbl">Acesso ao sistema</div><div class="cont-val">Restrito — gerenciado pelo pastor</div></div>
+      </div>
+    </div>
+    <div class="aviso">
+      <strong>Acesso restrito.</strong> O sistema é exclusivo para líderes e pastores do Distrito Primavera do Leste. As contas são criadas pelo pastor administrador. Para solicitar acesso, entre em contato diretamente com o Pr. Diego Oliveira.
+    </div>
+    <div style="margin-top:1.5rem">
+      <a href="app.html" class="btn-primary" style="display:inline-flex"><i class="ti ti-login" style="font-size:14px"></i> Acessar o sistema</a>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div>
+    <div class="foot-brand">Distrito Primavera do Leste</div>
+    <div class="foot-sub">Sistema de Gestão de Interessados</div>
+  </div>
+  <div class="foot-sub">Pr. Diego Oliveira · Pastor Distrital</div>
+</footer>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, collection, getDocs, orderBy, query } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDovsK16HRh06-_HMEtrfcpHKwZZOrK4Wc",
+  authDomain: "interessados-8ea2d.firebaseapp.com",
+  projectId: "interessados-8ea2d",
+  storageBucket: "interessados-8ea2d.firebasestorage.app",
+  messagingSenderId: "132792942990",
+  appId: "1:132792942990:web:6826bb0956a3536f3da4df"
+};
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const SC = {novo:'chip-gray',visitado:'chip-blue',estudando:'chip-green',concluido:'chip-amber',batizado:'chip-gold',inativo:'chip-gray'};
+const SL = {novo:'Novo contato',visitado:'Visitado',estudando:'Estudando',concluido:'Concluído',batizado:'Batizado',inativo:'Inativo'};
+function san(s){if(!s)return '';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function ini(n){return(n||'?').split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase()}
+
+async function load(){
+  try{
+    const snap = await getDocs(collection(db,'interessados'));
+    const data = snap.docs.map(d=>({id:d.id,...d.data()}));
+    const int = data.filter(d=>d.status!=='batizado');
+    const bat = data.filter(d=>d.status==='batizado');
+    document.getElementById('hc-int').textContent = int.length;
+    document.getElementById('hc-vis').textContent = int.filter(d=>d.status==='visitado').length;
+    document.getElementById('hc-est').textContent = int.filter(d=>d.status==='estudando').length;
+    document.getElementById('hc-con').textContent = int.filter(d=>d.status==='concluido').length;
+    document.getElementById('hc-bat').textContent = bat.length;
+
+    // Igrejas
+    const byIg={};
+    data.forEach(d=>{
+      const k=d.nomeIgreja||'Sem igreja';
+      if(!byIg[k])byIg[k]={nome:k,lider:d.liderNome||'—',total:0,est:0,bat:0};
+      byIg[k].total++;
+      if(d.status==='estudando')byIg[k].est++;
+      if(d.status==='batizado')byIg[k].bat++;
+    });
+    const igs=Object.values(byIg).sort((a,b)=>b.total-a.total);
+    document.getElementById('igrejasGrid').innerHTML = igs.length===0
+      ? '<div style="grid-column:1/-1;font-size:13px;color:var(--text2);padding:1rem">Nenhum dado ainda.</div>'
+      : igs.map(ig=>`<div class="ig-card">
+          <div class="ig-card-top">
+            <div class="ig-av">${ini(ig.nome)}</div>
+            <div><div class="ig-name">${san(ig.nome)}</div><div class="ig-lider">${san(ig.lider).split(' ').slice(0,3).join(' ')}</div></div>
+          </div>
+          <div class="ig-nums">
+            <div class="ig-n"><div class="ig-n-val">${ig.total}</div><div class="ig-n-lbl">Total</div></div>
+            <div class="ig-n"><div class="ig-n-val" style="color:#065f46">${ig.est}</div><div class="ig-n-lbl">Estudando</div></div>
+            <div class="ig-n" style="background:#ecfdf5"><div class="ig-n-val" style="color:#065f46">${ig.bat}</div><div class="ig-n-lbl">Batizados</div></div>
+          </div>
+        </div>`).join('');
+
+    // Progresso
+    const getPct=d=>Math.min(Math.round(((d.licao||0)/(d.licaoTotal||28))*100),100);
+    const est=data.filter(d=>d.status==='estudando'||d.licao>0);
+    const total=est.length||1;
+    const faixas=[
+      {l:'Iniciando (0–24%)',min:0,max:24,c:'#93c5fd'},
+      {l:'25% concluído',min:25,max:49,c:'#fcd34d'},
+      {l:'50% concluído',min:50,max:74,c:'#6ee7b7'},
+      {l:'75% concluído',min:75,max:99,c:'#34d399'},
+      {l:'100% concluído',min:100,max:100,c:'#059669'},
+    ];
+    document.getElementById('progressoGeral').innerHTML = est.length===0
+      ? '<p style="font-size:13px;color:var(--text2)">Nenhum aluno em estudo ainda.</p>'
+      : `<div style="font-size:12px;color:var(--text2);margin-bottom:1rem;font-weight:500">${est.length} aluno(s) em estudo no distrito</div>`
+        + faixas.map(f=>{
+          const n=est.filter(d=>{const p=getPct(d);return p>=f.min&&p<=f.max}).length;
+          const pct=Math.round((n/total)*100);
+          return`<div class="prog-row">
+            <span class="prog-label">${f.l}</span>
+            <div class="prog-bar"><div class="prog-fill" style="width:${pct}%;background:${f.c}"></div></div>
+            <span class="prog-val">${n} (${pct}%)</span>
+          </div>`;
+        }).join('');
+
+    // Recentes
+    const rec=[...data].filter(d=>d.criadoEm).sort((a,b)=>(b.criadoEm?.seconds||0)-(a.criadoEm?.seconds||0)).slice(0,6);
+    document.getElementById('recentesList').innerHTML = rec.length===0
+      ? '<div style="padding:1rem 1.25rem;font-size:13px;color:var(--text2)">Nenhum cadastro ainda.</div>'
+      : rec.map(d=>`<div class="rec-row">
+          <div class="rec-av">${ini(d.nome)}</div>
+          <div style="flex:1;min-width:0">
+            <div class="rec-name">${san(d.nome)}</div>
+            <div class="rec-meta">${san(d.nomeIgreja)||'—'} · ${san(d.resp)||'—'}</div>
+          </div>
+          <span class="chip ${SC[d.status]||'chip-gray'}">${SL[d.status]||d.status}</span>
+        </div>`).join('');
+  }catch(e){
+    console.error(e);
+    ['hc-int','hc-vis','hc-est','hc-con','hc-bat'].forEach(id=>document.getElementById(id).textContent='—');
+    document.getElementById('igrejasGrid').innerHTML='<div style="grid-column:1/-1;font-size:13px;color:var(--text2);padding:.5rem">Faça login no sistema para ver os dados.</div>';
+    document.getElementById('progressoGeral').innerHTML='<p style="font-size:13px;color:var(--text2)">Faça login para ver os dados.</p>';
+    document.getElementById('recentesList').innerHTML='<div style="padding:1rem 1.25rem;font-size:13px;color:var(--text2)">Faça login para ver os dados.</div>';
+  }
+}
+
+window.showPage=(page,el)=>{
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(l=>l.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  if(el)el.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+};
+
+load();
+</script>
+</body>
+</html>

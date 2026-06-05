@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' https:; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://www.gstatic.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com https://cdn.jsdelivr.net; connect-src https://*.googleapis.com https://*.firebaseio.com https://*.firebase.google.com; img-src 'self' data: https:;">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sermões — Sistema Pastoral Distrital</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --verde:#0F6E56;--verde-light:#E1F5EE;--verde-mid:#1D9E75;--verde-dark:#085041;
+  --text:#1a1a1a;--text2:#555;--text3:#888;
+  --bg:#f7f7f5;--card:#fff;--border:#e8e6e0;--border2:#f0eee8;
+  --radius:10px;--radius-lg:14px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+#loadingPage{display:flex;align-items:center;justify-content:center;min-height:100vh;flex-direction:column;gap:12px;color:var(--text2);font-size:14px}
+#accessDenied{display:none;align-items:center;justify-content:center;min-height:100vh;text-align:center;padding:2rem}
+.spinner{width:28px;height:28px;border:2.5px solid var(--border);border-top-color:var(--verde);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* TOPBAR */
+.topbar{background:var(--card);border-bottom:1px solid var(--border);padding:.7rem 1.25rem;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:50}
+.topbar-logo{width:32px;height:32px;border-radius:8px;background:var(--verde-light);display:flex;align-items:center;justify-content:center;color:var(--verde);font-size:15px;flex-shrink:0}
+.topbar h1{font-size:14px;font-weight:500}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:6px}
+.user-chip{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2);background:var(--bg);padding:3px 10px 3px 4px;border-radius:20px;border:1px solid var(--border)}
+.user-initials{width:22px;height:22px;border-radius:50%;background:var(--verde-light);color:var(--verde);font-size:10px;font-weight:500;display:flex;align-items:center;justify-content:center}
+.btn{padding:7px 13px;font-size:12px;border-radius:var(--radius);cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--text);font-family:'DM Sans',sans-serif;transition:all .15s}
+.btn:hover{background:var(--bg)}
+.btn-ps{background:var(--verde);color:#fff;border-color:var(--verde)}.btn-ps:hover{background:var(--verde-dark)}
+.btn-sm{padding:4px 9px;font-size:11px}
+.btn-danger{color:#A32D2D;border-color:transparent}.btn-danger:hover{background:#FCEBEB}
+.btn-gold{background:#FAC775;color:#412402;border-color:#EF9F27}.btn-gold:hover{background:#EF9F27}
+.btn-export{padding:7px 12px;font-size:12px;border-radius:var(--radius);cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--text);display:inline-flex;align-items:center;gap:5px;font-family:'DM Sans',sans-serif}
+.btn-export:hover{background:var(--bg)}
+.btn-back{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--text2);text-decoration:none;padding:5px 10px;border-radius:8px;border:1px solid var(--border);background:transparent;font-family:'DM Sans',sans-serif;transition:all .15s}
+.btn-back:hover{background:var(--bg)}
+.btn-logout{padding:5px 9px;font-size:11px;border-radius:8px;border:1px solid var(--border);background:transparent;cursor:pointer;color:var(--text2);font-family:'DM Sans',sans-serif}
+.btn-logout:hover{background:#FCEBEB;color:#A32D2D}
+
+/* MAIN */
+.main{max-width:980px;margin:0 auto;padding:1.5rem 1rem}
+.page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:10px}
+.page-title{font-family:'DM Serif Display',serif;font-size:22px;color:var(--text)}
+.page-sub{font-size:13px;color:var(--text2);margin-top:2px}
+
+/* SUB TABS */
+.subtabs{display:flex;gap:3px;margin-bottom:1.5rem;background:#ededea;padding:4px;border-radius:var(--radius)}
+.subtab{flex:1;padding:7px 6px;font-size:12px;border:none;background:transparent;cursor:pointer;border-radius:7px;color:var(--text2);font-family:'DM Sans',sans-serif;transition:all .15s}
+.subtab.active{background:var(--card);color:var(--text);font-weight:500;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.section{display:none}.section.active{display:block}
+
+/* IGREJA CARDS */
+.igrejas-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-bottom:1.5rem}
+.ig-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.1rem 1.25rem;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.ig-card:hover{box-shadow:0 4px 20px rgba(0,0,0,.1);transform:translateY(-2px)}
+.ig-card.selected{border-color:var(--verde);box-shadow:0 0 0 2px var(--verde-light)}
+.ig-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--verde);opacity:0;transition:opacity .2s}
+.ig-card.selected::before{opacity:1}
+.ig-icon{width:38px;height:38px;border-radius:9px;background:var(--verde-light);display:flex;align-items:center;justify-content:center;color:var(--verde);font-size:18px;margin-bottom:.75rem}
+.ig-name{font-size:13px;font-weight:500;margin-bottom:4px}
+.ig-count{font-size:12px;color:var(--text2)}
+.ig-badges{display:flex;gap:4px;flex-wrap:wrap;margin-top:.5rem}
+
+/* SERMÃO CARDS */
+.serm-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:.85rem 1.1rem;margin-bottom:.6rem}
+.serm-card.agendado{border-left:3px solid #EF9F27;border-radius:0 var(--radius-lg) var(--radius-lg) 0;background:#FFFDF5}
+.serm-header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.serm-titulo{font-size:14px;font-weight:500}
+.serm-meta{font-size:11px;color:var(--text2);display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px}
+.serm-church{display:inline-flex;align-items:center;gap:4px;background:#EEEDFE;color:#3C3489;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:500}
+.badge{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:20px;font-size:11px;font-weight:500}
+.badge-amber{background:#FAEEDA;color:#854F0B}
+.badge-green{background:#EAF3DE;color:#3B6D11}
+.badge-gray{background:#F1EFE8;color:#5F5E5A}
+.badge-gold{background:#FAC775;color:#412402}
+
+/* RANKING */
+.rank-item{display:flex;align-items:center;gap:10px;padding:.65rem 0;border-bottom:1px solid var(--border)}
+.rank-item:last-child{border-bottom:none}
+.rank-num{width:26px;height:26px;border-radius:50%;font-size:11px;font-weight:500;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.rank-num.gold{background:#FAC775;color:#412402}
+.rank-num.silver{background:#E5E5E5;color:#555}
+.rank-num.bronze{background:#F5DEB3;color:#7B4F1E}
+.rank-num.normal{background:var(--verde-light);color:var(--verde)}
+
+/* MATRIX */
+.matrix-wrap{overflow-x:auto}
+.matrix-wrap table{width:100%;border-collapse:collapse;font-size:12px;min-width:700px}
+.matrix-wrap th{background:var(--bg);padding:7px 10px;text-align:left;border-bottom:1px solid var(--border);font-weight:500;white-space:nowrap;font-size:11px}
+.matrix-wrap td{padding:6px 10px;border-bottom:1px solid var(--border2);vertical-align:middle}
+.dot-yes{width:20px;height:20px;border-radius:50%;background:#EAF3DE;color:#3B6D11;display:inline-flex;align-items:center;justify-content:center;font-size:10px}
+.dot-no{width:20px;height:20px;border-radius:50%;background:var(--bg);color:var(--text3);display:inline-flex;align-items:center;justify-content:center;font-size:10px}
+
+/* TOOLBAR */
+.toolbar{display:flex;gap:8px;margin-bottom:.75rem;flex-wrap:wrap;align-items:center}
+.toolbar input,.toolbar select{font-size:12px;padding:6px 10px}
+.toolbar input{flex:1;min-width:140px}
+.toolbar select{width:auto}
+.empty{text-align:center;padding:2.5rem 1rem;color:var(--text2)}
+.empty i{font-size:36px;opacity:.25;display:block;margin-bottom:.6rem}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1rem 1.25rem;margin-bottom:.75rem}
+
+/* MODAL */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:100;align-items:flex-start;justify-content:center;padding:2rem 1rem;overflow-y:auto}
+.overlay.open{display:flex}
+.modal{background:var(--card);border-radius:var(--radius-lg);border:1px solid var(--border);padding:1.25rem;width:100%;max-width:540px;margin:auto}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.modal-title{font-size:15px;font-weight:500}
+.close-btn{background:none;border:none;cursor:pointer;color:var(--text2);font-size:18px;line-height:1}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:.75rem}
+.form-grid.full{grid-template-columns:1fr}
+.form-group{display:flex;flex-direction:column;gap:3px}
+label{font-size:11px;color:var(--text2);font-weight:500}
+input,select,textarea{width:100%;padding:8px 10px;font-size:13px;border:1px solid var(--border);border-radius:var(--radius);background:var(--card);color:var(--text);font-family:'DM Sans',sans-serif}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--verde)}
+textarea{resize:vertical;min-height:56px}
+.alert{padding:8px 12px;border-radius:8px;font-size:12px;margin-top:.75rem;display:none}
+.alert-error{background:#FCEBEB;color:#A32D2D}
+.alert-success{background:#EAF3DE;color:#3B6D11}
+
+/* DRAWER IGREJA */
+.drawer-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:200}
+.drawer-overlay.open{display:block}
+.drawer{position:fixed;right:0;top:0;bottom:0;width:min(480px,95vw);background:var(--card);border-left:1px solid var(--border);z-index:201;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .25s ease}
+.drawer.open{transform:translateX(0)}
+.drawer-head{padding:1.1rem 1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.drawer-body{flex:1;overflow-y:auto;padding:1rem 1.25rem}
+.drawer-title{font-size:15px;font-weight:500;display:flex;align-items:center;gap:8px}
+
+@media(max-width:600px){
+  .igrejas-grid{grid-template-columns:repeat(2,1fr)}
+  .topbar h1{display:none}
+  .form-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div id="loadingPage"><div class="spinner"></div><span>Carregando...</span></div>
+<div id="accessDenied">
+  <div>
+    <i class="ti ti-lock" style="font-size:48px;color:var(--text3);display:block;margin-bottom:1rem"></i>
+    <div style="font-size:16px;font-weight:500;margin-bottom:.5rem">Acesso restrito</div>
+    <div style="font-size:13px;color:var(--text2);margin-bottom:1.5rem">Esta página é exclusiva do pastor administrador.</div>
+    <a href="app.html" class="btn">Voltar ao sistema</a>
+  </div>
+</div>
+
+<div id="appContent" style="display:none">
+<div class="topbar">
+  <div class="topbar-logo"><i class="ti ti-microphone"></i></div>
+  <h1>Meus Sermões</h1>
+  <div class="topbar-right">
+    <a href="app.html" class="btn-back"><i class="ti ti-arrow-left" style="font-size:13px"></i> Sistema</a>
+    <button class="btn-export" onclick="document.getElementById('importSermaoInput').click()"><i class="ti ti-upload" style="font-size:13px"></i> Importar</button>
+    <input type="file" id="importSermaoInput" accept=".xlsx,.xls,.csv" style="display:none" onchange="importarExcel(event)">
+    <button class="btn btn-ps btn-sm" onclick="openModal()"><i class="ti ti-plus"></i> Novo</button>
+    <div class="user-chip">
+      <div class="user-initials" id="userInitials"></div>
+      <span id="userName"></span>
+    </div>
+    <button class="btn-logout" onclick="logout()"><i class="ti ti-logout" style="font-size:13px"></i></button>
+  </div>
+</div>
+
+<div class="main">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Sermões Pregados</div>
+      <div class="page-sub" id="pageSubStats">Carregando...</div>
+    </div>
+  </div>
+
+  <div class="subtabs">
+    <button class="subtab active" onclick="switchTab('igrejas',this)"><i class="ti ti-building-church" style="font-size:12px;margin-right:3px"></i> Por Igreja</button>
+    <button class="subtab" onclick="switchTab('lista',this)"><i class="ti ti-list" style="font-size:12px;margin-right:3px"></i> Lista</button>
+    <button class="subtab" onclick="switchTab('agendados',this)"><i class="ti ti-calendar" style="font-size:12px;margin-right:3px"></i> Agendados</button>
+    <button class="subtab" onclick="switchTab('ranking',this)"><i class="ti ti-trophy" style="font-size:12px;margin-right:3px"></i> Ranking</button>
+    <button class="subtab" onclick="switchTab('matrix',this)"><i class="ti ti-table" style="font-size:12px;margin-right:3px"></i> Matriz</button>
+  </div>
+
+  <div id="tab-igrejas" class="section active"></div>
+  <div id="tab-lista" class="section"></div>
+  <div id="tab-agendados" class="section"></div>
+  <div id="tab-ranking" class="section"></div>
+  <div id="tab-matrix" class="section"></div>
+</div>
+</div>
+
+<!-- Modal novo sermão -->
+<div class="overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modalTitle">Novo Sermão</span>
+      <button class="close-btn" onclick="closeModal()"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label>Data *</label><input id="sm-data" type="date" oninput="atualizarDia()"></div>
+      <div class="form-group"><label>Dia da semana</label><input id="sm-dia" type="text" readonly placeholder="Automático"></div>
+    </div>
+    <div class="form-grid full">
+      <div class="form-group"><label>Título do sermão *</label><input id="sm-titulo" type="text" placeholder="Ex: A Fé que move montanhas"></div>
+    </div>
+    <div class="form-grid full">
+      <div class="form-group"><label>Descrição / Texto bíblico</label><textarea id="sm-desc" placeholder="Ex: João 11:1-44 — Ressurreição de Lázaro..."></textarea></div>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label>Igreja *</label>
+        <select id="sm-igreja">
+          <option value="">Selecione</option>
+          <option>Primavera do Leste Sede</option>
+          <option>Poncho Verde</option>
+          <option>Primavera 3</option>
+          <option>Paranatinga</option>
+          <option>Santo Antônio do Leste</option>
+          <option>Aldeia</option>
+          <option>Poxoréu</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Tipo</label>
+        <select id="sm-tipo"><option value="realizado">Realizado</option><option value="agendado">Agendado</option></select>
+      </div>
+    </div>
+    <div class="alert alert-error" id="smError"></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:.75rem">
+      <button class="btn" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-ps" id="saveBtn" onclick="salvar()"><i class="ti ti-check"></i> Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal importar -->
+<div class="overlay" id="importOverlay" onclick="closeImportOutside(event)">
+  <div class="modal" style="max-width:620px">
+    <div class="modal-header">
+      <span class="modal-title"><i class="ti ti-upload" style="font-size:14px;vertical-align:-2px;margin-right:6px"></i>Importar sermões (Excel)</span>
+      <button class="close-btn" onclick="closeImport()"><i class="ti ti-x"></i></button>
+    </div>
+    <div style="background:var(--bg);border-radius:var(--radius);padding:1rem;margin-bottom:1rem;font-size:13px;color:var(--text2);line-height:1.6">
+      <div style="font-weight:500;color:var(--text);margin-bottom:.5rem">Colunas esperadas:</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;font-size:12px;margin-bottom:.5rem">
+        <span style="background:var(--card);padding:3px 8px;border-radius:6px;border:1px solid var(--border)"><b>Data</b></span>
+        <span style="background:var(--card);padding:3px 8px;border-radius:6px;border:1px solid var(--border)">Dia</span>
+        <span style="background:var(--card);padding:3px 8px;border-radius:6px;border:1px solid var(--border)">Descrição</span>
+        <span style="background:var(--card);padding:3px 8px;border-radius:6px;border:1px solid var(--border)"><b>Igreja</b></span>
+        <span style="background:var(--card);padding:3px 8px;border-radius:6px;border:1px solid var(--border)"><b>Sermão</b></span>
+      </div>
+      <div style="font-size:11px;color:var(--text3)">
+        Datas aceitas: <b>15/03/2025</b>, <b>15/03</b>, <b>15</b> (quando mês estiver na coluna anterior ou no cabeçalho), <b>2025-03-15</b>, <b>15 março</b>, etc.
+      </div>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label>Ano de referência</label>
+        <select id="impAno"><option value="2024">2024</option><option value="2025" selected>2025</option><option value="2026">2026</option></select>
+      </div>
+      <div class="form-group"><label>Mês padrão (se não detectado)</label>
+        <select id="impMes">
+          <option value="">Auto-detectar</option>
+          <option value="01">Janeiro</option><option value="02">Fevereiro</option><option value="03">Março</option>
+          <option value="04">Abril</option><option value="05">Maio</option><option value="06">Junho</option>
+          <option value="07">Julho</option><option value="08">Agosto</option><option value="09">Setembro</option>
+          <option value="10">Outubro</option><option value="11">Novembro</option><option value="12">Dezembro</option>
+        </select>
+      </div>
+    </div>
+    <div id="impPrevia" style="display:none">
+      <div id="impResumo" style="font-size:13px;margin-bottom:.75rem"></div>
+      <div style="overflow-x:auto;max-height:240px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--radius)">
+        <table style="width:100%;border-collapse:collapse;font-size:12px">
+          <thead id="impThead"></thead><tbody id="impTbody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div id="impProgresso" style="display:none;text-align:center;padding:1.5rem">
+      <div class="spinner" style="margin:0 auto .75rem"></div>
+      <div id="impProgressoTxt" style="font-size:13px;color:var(--text2)">Importando...</div>
+    </div>
+    <div class="alert alert-error" id="impError"></div>
+    <div class="alert alert-success" id="impSuccess"></div>
+    <div style="display:flex;justify-content:space-between;margin-top:1rem">
+      <button class="btn" onclick="document.getElementById('importSermaoInput').click()"><i class="ti ti-file-spreadsheet"></i> Escolher arquivo</button>
+      <div style="display:flex;gap:8px">
+        <button class="btn" onclick="closeImport()">Cancelar</button>
+        <button class="btn btn-ps" id="btnConfirmarImp" style="display:none" onclick="confirmarImport()"><i class="ti ti-upload"></i> Importar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Drawer Igreja -->
+<div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-head">
+    <div class="drawer-title"><i class="ti ti-building-church" style="color:var(--verde)"></i><span id="drawerTitle">Igreja</span></div>
+    <button class="close-btn" onclick="closeDrawer()"><i class="ti ti-x"></i></button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDovsK16HRh06-_HMEtrfcpHKwZZOrK4Wc",
+  authDomain: "interessados-8ea2d.firebaseapp.com",
+  projectId: "interessados-8ea2d",
+  storageBucket: "interessados-8ea2d.firebasestorage.app",
+  messagingSenderId: "132792942990",
+  appId: "1:132792942990:web:6826bb0956a3536f3da4df"
+};
+const PASTOR_EMAIL = 'diegocostat@gmail.com';
+const IGREJAS = ['Primavera do Leste Sede','Poncho Verde','Primavera 3','Paranatinga','Santo Antônio do Leste','Aldeia','Poxoréu'];
+const MESES_PT = {janeiro:1,fevereiro:2,março:3,marco:3,abril:4,maio:5,junho:6,julho:7,agosto:8,setembro:9,outubro:10,novembro:11,dezembro:12};
+
+const fbApp = initializeApp(firebaseConfig);
+const auth = getAuth(fbApp);
+const db = getFirestore(fbApp);
+
+let sermoes = [], editId = null, impRows = [], currentTab = 'igrejas', unsubSermoes = null;
+
+function san(s){if(!s)return'';if(window.DOMPurify)return DOMPurify.sanitize(String(s),{ALLOWED_TAGS:[],ALLOWED_ATTR:[]});return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function ini(n){return(n||'?').split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase()}
+function today(){return new Date().toISOString().split('T')[0]}
+function showErr(id,msg){const e=document.getElementById(id);e.textContent=msg;e.style.display='block';setTimeout(()=>e.style.display='none',4500)}
+function showOk(id,msg){const e=document.getElementById(id);e.textContent=msg;e.style.display='block';setTimeout(()=>e.style.display='none',3000)}
+function getDiaSemana(d){if(!d)return'';const dias=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];try{const[y,m,dia]=d.split('-');return dias[new Date(+y,+m-1,+dia).getDay()];}catch(e){return'';}}
+function fdDate(d){if(!d)return'—';const[y,m,dia]=d.split('-');return`${dia}/${m}/${y}`}
+
+// ── SMART DATE PARSER ─────────────────────────────────────────
+function parseDataInteligente(val, anoRef, mesRef, contextMes) {
+  if(!val && val !== 0) return '';
+  const s = String(val).trim();
+  const ano = anoRef || new Date().getFullYear();
+
+  // Formato ISO: 2025-03-15
+  if(/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+
+  // Formato completo DD/MM/AAAA ou DD-MM-AAAA
+  let m = s.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{2,4})$/);
+  if(m) {
+    const y = m[3].length===2 ? '20'+m[3] : m[3];
+    return `${y}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+  }
+
+  // Formato DD/MM (sem ano)
+  m = s.match(/^(\d{1,2})[\/\-\.](\d{1,2})$/);
+  if(m) return `${ano}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+
+  // Formato "15 março" ou "março 15"
+  const partes = s.toLowerCase().split(/\s+/);
+  if(partes.length === 2) {
+    const numPt = partes.find(p => /^\d{1,2}$/.test(p));
+    const mesPt = partes.find(p => MESES_PT[p.replace(/[^a-záàãâéêíóôõúç]/gi,'')]);
+    if(numPt && mesPt) {
+      const mesNum = MESES_PT[mesPt.replace(/[^a-záàãâéêíóôõúç]/gi,'')];
+      return `${ano}-${String(mesNum).padStart(2,'0')}-${numPt.padStart(2,'0')}`;
+    }
+  }
+
+  // Apenas dia numérico (ex: "15") — usa mês do contexto ou mesRef
+  if(/^\d{1,2}$/.test(s)) {
+    const mes = mesRef || contextMes || '01';
+    return `${ano}-${String(mes).padStart(2,'0')}-${s.padStart(2,'0')}`;
+  }
+
+  // Excel serial date number
+  if(/^\d{4,5}$/.test(s)) {
+    try {
+      const d = new Date(Math.round((+s - 25569) * 86400 * 1000));
+      return d.toISOString().split('T')[0];
+    } catch(e) {}
+  }
+
+  // Tentar identificar mês por extenso no texto (ex: "15/Mar", "15.mar")
+  const lower = s.toLowerCase();
+  for(const [nomeMes, numMes] of Object.entries(MESES_PT)) {
+    if(lower.includes(nomeMes.slice(0,3))) {
+      const diaM = lower.match(/\d{1,2}/);
+      if(diaM) return `${ano}-${String(numMes).padStart(2,'0')}-${diaM[0].padStart(2,'0')}`;
+    }
+  }
+
+  return '';
+}
+
+function detectarMesColuna(headerName) {
+  if(!headerName) return null;
+  const lower = headerName.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  for(const [nome, num] of Object.entries(MESES_PT)) {
+    if(lower.includes(nome.slice(0,3))) return String(num).padStart(2,'0');
+  }
+  const m = lower.match(/(\d{1,2})[\/\-](\d{4}|\d{2})/);
+  if(m) return m[1].padStart(2,'0');
+  return null;
+}
+
+// ─────────────────────────────────────────────────────────────
+window.atualizarDia = () => {
+  document.getElementById('sm-dia').value = getDiaSemana(document.getElementById('sm-data').value);
+};
+
+onAuthStateChanged(auth, async user => {
+  document.getElementById('loadingPage').style.display = 'none';
+  if(!user) { window.location.href = 'app.html'; return; }
+
+  // Verify admin
+  let isAdmin = user.email === PASTOR_EMAIL;
+  if(!isAdmin) {
+    try {
+      const snap = await getDocs(collection(db,'usuarios'));
+      const u = snap.docs.map(d=>({id:d.id,...d.data()})).find(u=>u.email===user.email);
+      isAdmin = u?.perfil === 'admin';
+    } catch(e) {}
+  }
+
+  if(!isAdmin) {
+    document.getElementById('accessDenied').style.display = 'flex';
+    return;
+  }
+
+  document.getElementById('appContent').style.display = 'block';
+  const nome = user.displayName || user.email.split('@')[0];
+  document.getElementById('userName').textContent = nome.split(' ')[0];
+  document.getElementById('userInitials').textContent = ini(nome);
+
+  // Start listener
+  const q = query(collection(db,'sermoes'), orderBy('data','desc'));
+  unsubSermoes = onSnapshot(q, snap => {
+    sermoes = snap.docs.map(d=>({id:d.id,...d.data()}));
+    renderStats();
+    renderCurrentTab();
+  });
+});
+
+window.logout = async () => { if(unsubSermoes)unsubSermoes(); await signOut(auth); window.location.href='app.html'; };
+
+function renderStats() {
+  const real = sermoes.filter(s=>s.tipo!=='agendado');
+  const ag = sermoes.filter(s=>s.tipo==='agendado');
+  document.getElementById('pageSubStats').textContent =
+    `${real.length} pregação(ões) registrada(s) · ${ag.length} agendada(s) · ${new Set(real.map(s=>s.titulo)).size} títulos diferentes`;
+}
+
+window.switchTab = (tab, el) => {
+  currentTab = tab;
+  document.querySelectorAll('.subtab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  if(el) el.classList.add('active');
+  document.getElementById('tab-'+tab).classList.add('active');
+  renderCurrentTab();
+};
+
+function renderCurrentTab() {
+  if(currentTab==='igrejas') renderIgrejas();
+  else if(currentTab==='lista') renderLista();
+  else if(currentTab==='agendados') renderAgendados();
+  else if(currentTab==='ranking') renderRanking();
+  else if(currentTab==='matrix') renderMatrix();
+}
+
+// ── IGREJAS ───────────────────────────────────────────────────
+function renderIgrejas() {
+  const el = document.getElementById('tab-igrejas');
+  const real = sermoes.filter(s=>s.tipo!=='agendado');
+  el.innerHTML = `
+    <div style="font-size:13px;color:var(--text2);margin-bottom:1rem">Clique em uma igreja para ver os sermões pregados nela.</div>
+    <div class="igrejas-grid">
+      ${IGREJAS.map(ig => {
+        const igSerm = real.filter(s=>s.igreja===ig);
+        const titulos = new Set(igSerm.map(s=>s.titulo));
+        const anos = [...new Set(igSerm.map(s=>s.ano))].sort();
+        return `<div class="ig-card" onclick="openDrawer('${ig.replace(/'/g,"\\'")}')">
+          <div class="ig-icon"><i class="ti ti-building-church"></i></div>
+          <div class="ig-name">${san(ig)}</div>
+          <div class="ig-count">${igSerm.length} pregação(ões) · ${titulos.size} títulos</div>
+          <div class="ig-badges">
+            ${anos.map(a=>`<span style="background:var(--verde-light);color:var(--verde);font-size:10px;padding:2px 7px;border-radius:20px;font-weight:500">${a}</span>`).join('')}
+          </div>
+        </div>`;
+      }).join('')}
+    </div>`;
+}
+
+// ── DRAWER IGREJA ─────────────────────────────────────────────
+window.openDrawer = ig => {
+  document.getElementById('drawerTitle').textContent = ig;
+  const igSerm = sermoes.filter(s=>s.tipo!=='agendado'&&s.igreja===ig).sort((a,b)=>b.data?.localeCompare(a.data));
+  const byAno = {};
+  igSerm.forEach(s=>{ const a=s.ano||'—'; if(!byAno[a])byAno[a]=[]; byAno[a].push(s); });
+  const anos = Object.keys(byAno).sort().reverse();
+  document.getElementById('drawerBody').innerHTML = igSerm.length === 0
+    ? `<div class="empty"><i class="ti ti-microphone"></i><p>Nenhum sermão registrado para esta igreja ainda.</p></div>`
+    : `<div style="font-size:12px;color:var(--text2);margin-bottom:1rem">${igSerm.length} pregação(ões) registrada(s)</div>`
+      + anos.map(ano=>`
+        <div style="font-size:12px;font-weight:500;color:var(--text);margin-bottom:.5rem;padding:.4rem 0;border-bottom:1px solid var(--border)">${ano}</div>
+        ${byAno[ano].map(s=>`
+          <div style="padding:.6rem 0;border-bottom:1px solid var(--border2)">
+            <div style="font-size:13px;font-weight:500">${san(s.titulo)}</div>
+            <div style="font-size:11px;color:var(--text2);margin-top:2px;display:flex;align-items:center;gap:6px">
+              <i class="ti ti-calendar" style="font-size:11px"></i>${fdDate(s.data)} · ${s.dia||''}
+              ${s.desc?`<span style="opacity:.7">· ${san(s.desc).slice(0,40)}${s.desc.length>40?'...':''}</span>`:''}
+            </div>
+          </div>`).join('')}`).join('');
+  document.getElementById('drawerOverlay').classList.add('open');
+  document.getElementById('drawer').classList.add('open');
+};
+window.closeDrawer = () => {
+  document.getElementById('drawerOverlay').classList.remove('open');
+  document.getElementById('drawer').classList.remove('open');
+};
+
+// ── LISTA ─────────────────────────────────────────────────────
+function renderLista() {
+  const el = document.getElementById('tab-lista');
+  const anos = [...new Set(sermoes.filter(s=>s.tipo!=='agendado').map(s=>s.ano))].sort().reverse();
+  el.innerHTML = `
+    <div class="toolbar">
+      <input type="text" id="srBusca" placeholder="Buscar sermão..." oninput="renderLista()">
+      <select id="srAno" onchange="renderLista()">
+        <option value="">Todos os anos</option>
+        ${anos.map(a=>`<option>${a}</option>`).join('')}
+      </select>
+      <select id="srIg" onchange="renderLista()">
+        <option value="">Todas as igrejas</option>
+        ${IGREJAS.map(ig=>`<option>${ig}</option>`).join('')}
+      </select>
+    </div>
+    <div id="srLista"></div>`;
+  filtrarLista();
+}
+
+window.renderLista = renderLista;
+
+function filtrarLista() {
+  const q = (document.getElementById('srBusca')?.value||'').toLowerCase();
+  const ano = document.getElementById('srAno')?.value||'';
+  const ig = document.getElementById('srIg')?.value||'';
+  let lista = sermoes.filter(s=>s.tipo!=='agendado');
+  if(ano) lista = lista.filter(s=>s.ano===ano);
+  if(ig) lista = lista.filter(s=>s.igreja===ig);
+  if(q) lista = lista.filter(s=>(s.titulo||'').toLowerCase().includes(q)||(s.desc||'').toLowerCase().includes(q));
+  lista.sort((a,b)=>b.data?.localeCompare(a.data));
+  const c = document.getElementById('srLista');
+  if(!c) return;
+  c.innerHTML = lista.length === 0
+    ? `<div class="empty"><i class="ti ti-microphone"></i><p>Nenhum sermão encontrado.</p></div>`
+    : `<div style="font-size:12px;color:var(--text2);margin-bottom:.75rem">${lista.length} sermão(ões)</div>`
+      + lista.map(s=>`<div class="serm-card">
+          <div class="serm-header">
+            <div>
+              <div class="serm-titulo">${san(s.titulo)}</div>
+              <div class="serm-meta">
+                <span><i class="ti ti-calendar" style="font-size:11px"></i> ${fdDate(s.data)} · ${s.dia||''}</span>
+                <span class="serm-church"><i class="ti ti-building-church" style="font-size:10px"></i> ${san(s.igreja)}</span>
+              </div>
+              ${s.desc?`<div style="font-size:12px;color:var(--text2);margin-top:4px;font-style:italic">${san(s.desc)}</div>`:''}
+            </div>
+            <div style="display:flex;gap:5px;flex-shrink:0">
+              <button class="btn btn-sm" onclick="openModal('${s.id}')"><i class="ti ti-edit"></i></button>
+              <button class="btn btn-sm btn-danger" onclick="deletar('${s.id}')"><i class="ti ti-trash"></i></button>
+            </div>
+          </div>
+        </div>`).join('');
+}
+
+// ── AGENDADOS ─────────────────────────────────────────────────
+function renderAgendados() {
+  const el = document.getElementById('tab-agendados');
+  const hoje = today();
+  const ag = sermoes.filter(s=>s.tipo==='agendado').sort((a,b)=>a.data?.localeCompare(b.data));
+  const prox = ag.filter(s=>s.data>=hoje);
+  const pass = ag.filter(s=>s.data<hoje);
+  el.innerHTML = `
+    <div style="display:flex;justify-content:flex-end;margin-bottom:.75rem">
+      <button class="btn btn-ps btn-sm" onclick="openModal();document.getElementById('sm-tipo').value='agendado'"><i class="ti ti-plus"></i> Agendar</button>
+    </div>
+    ${ag.length===0?`<div class="empty"><i class="ti ti-calendar"></i><p>Nenhum sermão agendado.</p></div>`:''}
+    ${prox.length?`<div style="font-size:12px;font-weight:500;margin-bottom:.5rem;color:var(--text)">Próximos (${prox.length})</div>`:''}
+    ${prox.map(s=>`<div class="serm-card agendado">
+      <div class="serm-header">
+        <div>
+          <div class="serm-titulo">${san(s.titulo)}</div>
+          <div class="serm-meta">
+            <span><i class="ti ti-calendar" style="font-size:11px"></i> ${fdDate(s.data)} · ${s.dia||getDiaSemana(s.data)}</span>
+            <span class="serm-church"><i class="ti ti-building-church" style="font-size:10px"></i> ${san(s.igreja)}</span>
+            <span class="badge badge-amber">Agendado</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:5px;flex-shrink:0">
+          <button class="btn btn-sm btn-gold" onclick="marcarRealizado('${s.id}')" title="Confirmar pregação"><i class="ti ti-check"></i></button>
+          <button class="btn btn-sm" onclick="openModal('${s.id}')"><i class="ti ti-edit"></i></button>
+          <button class="btn btn-sm btn-danger" onclick="deletar('${s.id}')"><i class="ti ti-trash"></i></button>
+        </div>
+      </div>
+    </div>`).join('')}
+    ${pass.length?`<div style="font-size:12px;font-weight:500;margin:.75rem 0 .5rem;color:var(--text2)">Aguardando confirmação (${pass.length})</div>
+    ${pass.map(s=>`<div class="serm-card" style="opacity:.7">
+      <div class="serm-header">
+        <div><div class="serm-titulo">${san(s.titulo)}</div>
+          <div class="serm-meta">
+            <span><i class="ti ti-calendar" style="font-size:11px"></i> ${fdDate(s.data)}</span>
+            <span class="serm-church"><i class="ti ti-building-church" style="font-size:10px"></i> ${san(s.igreja)}</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:5px">
+          <button class="btn btn-sm btn-gold" onclick="marcarRealizado('${s.id}')"><i class="ti ti-check"></i> Confirmar</button>
+          <button class="btn btn-sm btn-danger" onclick="deletar('${s.id}')"><i class="ti ti-trash"></i></button>
+        </div>
+      </div>
+    </div>`).join('')}`:''}`;
+}
+
+// ── RANKING ───────────────────────────────────────────────────
+function renderRanking() {
+  const el = document.getElementById('tab-ranking');
+  const real = sermoes.filter(s=>s.tipo!=='agendado');
+  const count = {};
+  real.forEach(s=>{const k=s.titulo||'(sem título)';count[k]=(count[k]||0)+1;});
+  const ranking = Object.entries(count).sort((a,b)=>b[1]-a[1]).slice(0,25);
+  const max = ranking[0]?.[1]||1;
+  el.innerHTML = ranking.length === 0
+    ? `<div class="empty"><i class="ti ti-trophy"></i><p>Nenhum sermão realizado ainda.</p></div>`
+    : `<div class="card">
+        <div style="font-size:13px;font-weight:500;margin-bottom:.75rem">Top ${ranking.length} sermões mais pregados</div>
+        ${ranking.map(([titulo,n],i)=>`
+          <div class="rank-item">
+            <div class="rank-num ${i===0?'gold':i===1?'silver':i===2?'bronze':'normal'}">${i+1}</div>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${san(titulo)}</div>
+              <div style="height:4px;background:var(--bg);border-radius:2px;overflow:hidden;margin-top:4px">
+                <div style="width:${Math.round((n/max)*100)}%;height:100%;background:var(--verde-mid);border-radius:2px"></div>
+              </div>
+            </div>
+            <div style="font-size:13px;font-weight:500;color:var(--verde);min-width:28px;text-align:right">${n}×</div>
+          </div>`).join('')}
+      </div>`;
+}
+
+// ── MATRIZ ────────────────────────────────────────────────────
+function renderMatrix() {
+  const el = document.getElementById('tab-matrix');
+  const real = sermoes.filter(s=>s.tipo!=='agendado');
+  const titulos = [...new Set(real.map(s=>s.titulo))].sort();
+  if(!titulos.length){el.innerHTML=`<div class="empty"><i class="ti ti-table"></i><p>Nenhum sermão ainda.</p></div>`;return;}
+  const map = {};
+  real.forEach(s=>{if(!map[s.titulo])map[s.titulo]={};if(!map[s.titulo][s.igreja])map[s.titulo][s.igreja]=[];map[s.titulo][s.igreja].push(s.data);});
+  el.innerHTML=`
+    <div style="font-size:12px;color:var(--text2);margin-bottom:.75rem">✓ = já pregado nesta igreja · número = quantidade de vezes</div>
+    <div class="matrix-wrap">
+      <table>
+        <thead><tr>
+          <th style="min-width:180px">Sermão</th>
+          ${IGREJAS.map(ig=>`<th style="font-size:10px;min-width:90px">${ig}</th>`).join('')}
+        </tr></thead>
+        <tbody>
+          ${titulos.map(t=>`<tr>
+            <td style="font-size:12px;font-weight:500">${san(t)}</td>
+            ${IGREJAS.map(ig=>{
+              const ds=map[t]?.[ig];
+              return ds
+                ?`<td title="${ds.map(fdDate).join(', ')}"><span class="dot-yes"><i class="ti ti-check" style="font-size:10px"></i></span> <span style="font-size:10px;color:var(--text2)">${ds.length>1?ds.length+'×':''}</span></td>`
+                :`<td><span class="dot-no"><i class="ti ti-minus" style="font-size:10px"></i></span></td>`;
+            }).join('')}
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+// ── CRUD ──────────────────────────────────────────────────────
+window.openModal = (id=null) => {
+  editId=id;
+  const o=id?sermoes.find(s=>s.id===id):null;
+  document.getElementById('modalTitle').textContent=id?'Editar Sermão':'Novo Sermão';
+  document.getElementById('sm-data').value=o?.data||'';
+  document.getElementById('sm-dia').value=o?.dia||'';
+  document.getElementById('sm-titulo').value=o?.titulo||'';
+  document.getElementById('sm-desc').value=o?.desc||'';
+  document.getElementById('sm-igreja').value=o?.igreja||'';
+  document.getElementById('sm-tipo').value=o?.tipo||'realizado';
+  document.getElementById('smError').style.display='none';
+  document.getElementById('modalOverlay').classList.add('open');
+};
+window.closeModal=()=>{document.getElementById('modalOverlay').classList.remove('open');editId=null;};
+window.closeModalOutside=e=>{if(e.target===document.getElementById('modalOverlay'))closeModal();};
+
+window.salvar=async()=>{
+  const data_=document.getElementById('sm-data').value;
+  const titulo=document.getElementById('sm-titulo').value.trim();
+  const igreja=document.getElementById('sm-igreja').value;
+  const tipo=document.getElementById('sm-tipo').value;
+  if(!data_||!titulo||!igreja){showErr('smError','Preencha data, título e igreja.');return;}
+  // Alerta duplicidade
+  if(!editId&&tipo==='realizado'){
+    const dup=sermoes.find(s=>s.titulo?.toLowerCase()===titulo.toLowerCase()&&s.igreja===igreja&&s.tipo==='realizado');
+    if(dup&&!confirm(`⚠️ "${titulo}" já foi pregado em "${igreja}" em ${fdDate(dup.data)}.\n\nDeseja cadastrar mesmo assim?`))return;
+  }
+  const btn=document.getElementById('saveBtn');
+  btn.disabled=true;btn.textContent='Salvando...';
+  const rec={data:data_,dia:getDiaSemana(data_),titulo,desc:document.getElementById('sm-desc').value.trim(),igreja,tipo,ano:data_.split('-')[0]};
+  try{
+    if(editId){await updateDoc(doc(db,'sermoes',editId),rec);}
+    else{await addDoc(collection(db,'sermoes'),{...rec,criadoEm:serverTimestamp()});}
+    closeModal();
+  }catch(e){showErr('smError','Erro: '+e.message);}
+  btn.disabled=false;btn.innerHTML='<i class="ti ti-check"></i> Salvar';
+};
+
+window.deletar=async id=>{if(!confirm('Remover este sermão?'))return;await deleteDoc(doc(db,'sermoes',id));};
+window.marcarRealizado=async id=>{await updateDoc(doc(db,'sermoes',id),{tipo:'realizado'});};
+
+// ── IMPORTAR COM PARSER INTELIGENTE ───────────────────────────
+window.importarExcel=e=>{
+  const file=e.target.files[0];e.target.value='';
+  if(!file)return;
+  document.getElementById('importOverlay').classList.add('open');
+  document.getElementById('impPrevia').style.display='none';
+  document.getElementById('btnConfirmarImp').style.display='none';
+  document.getElementById('impError').style.display='none';
+  document.getElementById('impSuccess').style.display='none';
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    try{
+      const wb=XLSX.read(ev.target.result,{type:'array',cellDates:false});
+      const ws=wb.Sheets[wb.SheetNames[0]];
+      const raw=XLSX.utils.sheet_to_json(ws,{defval:'',header:1});
+      if(raw.length<2){showErr('impError','Planilha vazia ou sem dados.');return;}
+
+      const anoRef=document.getElementById('impAno').value;
+      const mesRefSel=document.getElementById('impMes').value;
+      const headers=raw[0].map(h=>String(h||'').trim());
+
+      function nk(s){return(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()}
+      function getCol(...keys){for(const k of keys){const i=headers.findIndex(h=>nk(h).includes(nk(k)));if(i>=0)return i;}return -1;}
+
+      const colData=getCol('data','date','dia','day');
+      const colDia=getCol('dia semana','dia da semana','weekday');
+      const colSermao=getCol('sermao','sermão','titulo','título','pregacao','pregação','sermon','message');
+      const colDesc=getCol('descricao','descrição','desc','texto','biblic','assunto');
+      const colIgreja=getCol('igreja','church','local','congregacao','congregação');
+
+      if(colSermao<0){showErr('impError','Coluna de sermão não encontrada. Verifique os cabeçalhos.');return;}
+
+      // Detecta se algum cabeçalho tem nome de mês (ex: coluna "Março")
+      const mesesNasColunas={};
+      headers.forEach((h,i)=>{
+        const mes=detectarMesColuna(h);
+        if(mes)mesesNasColunas[i]=mes;
+      });
+
+      let mesAtual=mesRefSel||null;
+      const rows=[];
+      for(let r=1;r<raw.length;r++){
+        const row=raw[r];
+        const tituloRaw=colSermao>=0?String(row[colSermao]||'').trim():'';
+        if(!tituloRaw)continue;
+
+        // Tenta identificar o mês pelo cabeçalho da coluna de data
+        let mesCtx=mesRefSel||null;
+        if(colData>=0&&mesesNasColunas[colData]) mesCtx=mesesNasColunas[colData];
+
+        // Se não tem coluna de data mas há coluna com nome de mês
+        if(colData<0){
+          for(const [colIdx,mes] of Object.entries(mesesNasColunas)){
+            if(row[colIdx]) mesCtx=mes;
+          }
+        }
+
+        const dataRaw=colData>=0?row[colData]:'';
+        const dataP=parseDataInteligente(dataRaw, anoRef, mesCtx, mesAtual);
+
+        // Atualiza mês atual para linhas seguintes (contexto)
+        if(dataP) mesAtual=dataP.split('-')[1];
+
+        const igrejaRaw=colIgreja>=0?String(row[colIgreja]||'').trim():'';
+        const descRaw=colDesc>=0?String(row[colDesc]||'').trim():'';
+        const diaRaw=colDia>=0?String(row[colDia]||'').trim():(dataP?getDiaSemana(dataP):'');
+
+        rows.push({data:dataP,dia:diaRaw,titulo:tituloRaw,desc:descRaw,igreja:igrejaRaw,tipo:'realizado',ano:dataP?dataP.split('-')[0]:anoRef});
+      }
+
+      if(!rows.length){showErr('impError','Nenhuma linha com sermão encontrada.');return;}
+      impRows=rows;
+
+      // Prévia
+      document.getElementById('impResumo').innerHTML=`<span style="color:var(--verde);font-weight:500">${rows.length} sermão(ões)</span> encontrados para importar.`;
+      document.getElementById('impThead').innerHTML=`<tr>${['Data','Dia','Sermão','Igreja'].map(c=>`<th style="background:var(--bg);padding:6px 10px;text-align:left;font-size:11px;font-weight:500;border-bottom:1px solid var(--border)">${c}</th>`).join('')}</tr>`;
+      document.getElementById('impTbody').innerHTML=rows.map((r,i)=>`<tr style="background:${i%2===0?'var(--card)':'var(--bg)'}">
+        <td style="padding:5px 10px;border-bottom:1px solid var(--border)">${fdDate(r.data)||'?'}</td>
+        <td style="padding:5px 10px;border-bottom:1px solid var(--border)">${r.dia||'—'}</td>
+        <td style="padding:5px 10px;border-bottom:1px solid var(--border)">${san(r.titulo)}</td>
+        <td style="padding:5px 10px;border-bottom:1px solid var(--border)">${san(r.igreja)||'—'}</td>
+      </tr>`).join('');
+      document.getElementById('impPrevia').style.display='block';
+      document.getElementById('btnConfirmarImp').style.display='inline-flex';
+    }catch(err){showErr('impError','Erro ao ler arquivo: '+err.message);}
+  };
+  reader.readAsArrayBuffer(file);
+};
+
+window.confirmarImport=async()=>{
+  if(!impRows.length)return;
+  document.getElementById('impPrevia').style.display='none';
+  document.getElementById('btnConfirmarImp').style.display='none';
+  document.getElementById('impProgresso').style.display='block';
+  let ok=0,erros=0;
+  for(let i=0;i<impRows.length;i++){
+    document.getElementById('impProgressoTxt').textContent=`Importando ${i+1} de ${impRows.length}...`;
+    try{await addDoc(collection(db,'sermoes'),{...impRows[i],criadoEm:serverTimestamp()});ok++;}
+    catch(e){erros++;}
+  }
+  document.getElementById('impProgresso').style.display='none';
+  showOk('impSuccess',erros===0?`${ok} sermão(ões) importados!`:`${ok} importados, ${erros} com erro.`);
+  if(erros===0)setTimeout(closeImport,2000);
+  impRows=[];
+};
+window.closeImport=()=>{document.getElementById('importOverlay').classList.remove('open');impRows=[];};
+window.closeImportOutside=e=>{if(e.target===document.getElementById('importOverlay'))closeImport();};
+
+// helper for index.html detection of month in column header
+function detectarMesColuna(headerName){
+  if(!headerName)return null;
+  const lower=headerName.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  for(const[nome,num]of Object.entries(MESES_PT)){if(lower.includes(nome.slice(0,3)))return String(num).padStart(2,'0');}
+  const m=lower.match(/(\d{1,2})[\/\-](\d{4}|\d{2})/);
+  if(m)return m[1].padStart(2,'0');
+  return null;
+}
+</script>
+</body>
+</html>
